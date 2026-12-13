@@ -1,5 +1,6 @@
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import type { AppState, CareerItem, Expense, MemoryCard, ThemeMode } from "@/lib/types";
+import { completePersona } from "@/lib/profile";
+import type { AppState, CareerItem, Expense, MemoryCard, Persona, ThemeMode } from "@/lib/types";
 
 export type SessionProfile = {
   id: string;
@@ -56,6 +57,39 @@ export async function syncTheme(mode: ThemeMode) {
   await supabase.from("profiles").update({ theme: mode, updated_at: new Date().toISOString() }).eq("id", user.id);
 }
 
+function personaFromProfile(row: Record<string, unknown> | null | undefined): Persona {
+  return completePersona(
+    {
+      displayName: stringField(row?.display_name),
+      stage: stringField(row?.stage),
+      city: stringField(row?.city),
+      birthDate: stringField(row?.birth_date),
+      career: stringField(row?.career),
+      education: stringField(row?.education),
+      nationality: stringField(row?.nationality),
+      location: stringField(row?.location),
+      surveySkipped: Boolean(row?.survey_skipped),
+      survey: Array.isArray(row?.survey) ? row.survey : [],
+    },
+    {
+      displayName: "Alex Chan",
+      stage: "Fresh Grad",
+      city: "Hong Kong",
+      birthDate: "",
+      career: "",
+      education: "",
+      nationality: "",
+      location: "Hong Kong",
+      surveySkipped: false,
+      survey: [],
+    },
+  );
+}
+
+function stringField(value: unknown) {
+  return typeof value === "string" ? value : "";
+}
+
 export async function pullState(userId: string): Promise<AppState | null> {
   const supabase = supabaseBrowser();
   if (!supabase) return null;
@@ -64,7 +98,11 @@ export async function pullState(userId: string): Promise<AppState | null> {
     supabase.from("career_items").select("*").eq("user_id", userId),
     supabase.from("transactions").select("*").eq("user_id", userId),
     supabase.from("memory_cards").select("*").eq("user_id", userId),
-    supabase.from("profiles").select("display_name, stage, city").eq("id", userId).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("display_name, stage, city, birth_date, career, education, nationality, location, survey, survey_skipped")
+      .eq("id", userId)
+      .maybeSingle(),
   ]);
   if (
     unavailable(planner.error) ||
@@ -109,11 +147,7 @@ export async function pullState(userId: string): Promise<AppState | null> {
 
   return {
     version: 1,
-    persona: {
-      displayName: profile.data?.display_name || "Alex Chan",
-      stage: profile.data?.stage || "Fresh Grad",
-      city: profile.data?.city || "HK",
-    },
+    persona: personaFromProfile(profile.data),
     monthlyIncome: Number(row.monthly_income),
     fixedCosts: Number(row.fixed_costs),
     savingsFloor: Number(row.savings_floor),
@@ -148,12 +182,27 @@ export async function pushState(userId: string, state: AppState) {
   });
   if (planner.error) return { ok: false as const, missing: unavailable(planner.error) };
 
-  await supabase.from("profiles").update({
+  const profileUpdate = await supabase.from("profiles").update({
     display_name: state.persona.displayName,
     stage: state.persona.stage,
     city: state.persona.city,
+    birth_date: state.persona.birthDate || null,
+    career: state.persona.career,
+    education: state.persona.education,
+    nationality: state.persona.nationality,
+    location: state.persona.location,
+    survey: state.persona.survey,
+    survey_skipped: state.persona.surveySkipped,
     updated_at: now,
   }).eq("id", userId);
+  if (profileUpdate.error) {
+    await supabase.from("profiles").update({
+      display_name: state.persona.displayName,
+      stage: state.persona.stage,
+      city: state.persona.city,
+      updated_at: now,
+    }).eq("id", userId);
+  }
 
   const careerRows = state.career.map((item) => ({
     id: item.id,

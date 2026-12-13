@@ -172,3 +172,11 @@ create policy "planner update own" on public.planner_state
 drop policy if exists "planner delete own" on public.planner_state;
 create policy "planner delete own" on public.planner_state
   for delete to authenticated using (auth.uid() = user_id);
+
+alter table public.profiles add column if not exists birth_date date;
+alter table public.profiles add column if not exists career text;
+alter table public.profiles add column if not exists education text;
+alter table public.profiles add column if not exists nationality text;
+alter table public.profiles add column if not exists location text;
+alter table public.profiles add column if not exists survey jsonb;
+alter table public.profiles add column if not exists survey_skipped boolean not null default false;

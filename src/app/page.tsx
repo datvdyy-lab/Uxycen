@@ -11,8 +11,9 @@ import {
   Unlink,
   Wallet,
 } from "lucide-react";
-import { Num } from "@/components/brand";
+import { NeptuneMark, Num } from "@/components/brand";
 import { HeroPreview } from "@/components/landing/hero-preview";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { HowSteps } from "@/components/landing/how-steps";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
@@ -118,10 +119,10 @@ export default function HomePage() {
       <main>
         <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">
               For final-year students and fresh graduates
             </p>
-            <h1 className="mt-4 max-w-xl text-4xl font-semibold tracking-tight md:text-6xl md:leading-[1.05]">
+            <h1 className="mt-4 max-w-xl text-4xl font-semibold tracking-[-0.04em] leading-[1.12] md:text-6xl">
               Negotiate the day you actually have.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[var(--muted)]">
@@ -153,8 +154,8 @@ export default function HomePage() {
         </section>
 
         <section id="problems" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">What gets in the way</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-5xl">
+          <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">What gets in the way</p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
             Four problems that show up in the same week.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
@@ -169,7 +170,7 @@ export default function HomePage() {
                     <Icon size={20} />
                   </div>
                   <div>
-                    <p className="num text-xs font-semibold tracking-[0.16em] text-[var(--faint)]">0{index + 1}</p>
+                    <p className="num text-sm font-medium tracking-[-0.02em] text-[var(--faint)]">0{index + 1}</p>
                     <h3 className="mt-1 text-2xl font-semibold tracking-tight">{problem.title}</h3>
                     <p className="mt-3 max-w-3xl text-base leading-7">{problem.scenario}</p>
                     <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted)]">
@@ -184,8 +185,8 @@ export default function HomePage() {
         </section>
 
         <section id="why-uxycen" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Why Uxycen</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-5xl">
+          <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Why Uxycen</p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
             A co-pilot that negotiates, instead of a tracker that scolds.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
@@ -231,8 +232,8 @@ export default function HomePage() {
         </section>
 
         <section id="how-it-works" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">How negotiated co-planning works</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-5xl">
+          <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">How negotiated co-planning works</p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
             Each problem maps to a move Uxycen can actually make.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
@@ -243,10 +244,44 @@ export default function HomePage() {
           </div>
         </section>
 
+        <section id="neptune" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
+          <div className="flex items-center gap-3 text-[var(--accent)]">
+            <NeptuneMark size={28} />
+            <p className="text-sm font-medium tracking-[-0.01em]">Neptune</p>
+          </div>
+          <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
+            A person to talk to, not a black box.
+          </h2>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
+            Neptune is Uxycen’s assistant. You open it from the workspace and talk the way you would to someone who already knows your day. It can read a file you attach, and every rule it keeps is sitting in a memory bank you can edit.
+          </p>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                title: "Talk it through",
+                body: "Open Neptune from the top bar and say what changed. The reply stays in plain language, with your savings floor and deadlines in view.",
+              },
+              {
+                title: "Show a file",
+                body: "Attach a note, a CV line, or a photo of a receipt. Neptune reads it with the conversation instead of asking you to retype the day.",
+              },
+              {
+                title: "Memory you can see",
+                body: "What Neptune learns becomes a card: your words, a locked plan, or the survey you chose to answer. Pin it, rewrite it, or delete it.",
+              },
+            ].map((item) => (
+              <article key={item.title} className="panel rounded-[28px] p-6">
+                <h3 className="text-xl font-semibold">{item.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section id="preview" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-8 md:px-8">
           <div className="mb-8 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Live preview</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">Try a pitch before you open the workspace.</h2>
+            <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Live preview</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Try a pitch before you open the workspace.</h2>
             <p className="mt-4 text-lg leading-8 text-[var(--muted)]">
               These three lines are the ones a fresh grad actually sends. The preview runs on the same local engine as the workspace when no model key is configured, using a <Num>HK$14,500</Num> month with <Num>HK$148</Num> already spent today.
             </p>
@@ -255,8 +290,8 @@ export default function HomePage() {
         </section>
 
         <section id="features" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Workspace</p>
-          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-5xl">Four views, one plan.</h2>
+          <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Workspace</p>
+          <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Four views, one plan.</h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Open any of them in guest demo mode. The data is a realistic Hong Kong month, and reset is one button if you want the seed back.
           </p>
@@ -278,8 +313,8 @@ export default function HomePage() {
         <section id="waitlist" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <div className="panel grid gap-10 rounded-[32px] p-6 md:grid-cols-[1.1fr_0.9fr] md:p-10">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Early access</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-5xl">Get the workspace when it opens wider.</h2>
+              <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Early access</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Get the workspace when it opens wider.</h2>
               <p className="mt-4 text-base leading-7 text-[var(--muted)]">
                 Tell us where you are — final year, job hunting, or the first role — and the one outcome you want the co-pilot to protect. You can also skip the list and use the interactive workspace now.
               </p>
@@ -288,6 +323,18 @@ export default function HomePage() {
               </Link>
             </div>
             <WaitlistForm />
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-4 pb-20 md:px-8">
+          <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] px-6 py-6 md:px-8">
+            <h2 className="text-2xl font-semibold tracking-[-0.03em]">Theme</h2>
+            <p className="mt-2 max-w-xl text-sm leading-7 text-[var(--muted)]">
+              System is the default. Light from 6:00 to 18:00, and dark from 18:00 to 6:00.
+            </p>
+            <div className="mt-5">
+              <ThemeSwitcher />
+            </div>
           </div>
         </section>
       </main>

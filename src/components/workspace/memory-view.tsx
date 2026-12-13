@@ -13,7 +13,7 @@ export function MemoryView() {
   return (
     <div className="grid gap-5">
       <div className="rounded-3xl border border-[var(--accent)] bg-[var(--accent-soft)] px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">Live memory impact</p>
+        <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Live memory impact</p>
         <p className="mt-2 text-sm leading-6">{impact}</p>
       </div>
       <div className="flex justify-end">
@@ -24,7 +24,7 @@ export function MemoryView() {
           const cards = state.memories.filter((card) => card.category === category);
           return (
             <section key={category}>
-              <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">{category}</h2>
+              <h2 className="text-sm font-semibold tracking-[-0.02em] text-[var(--faint)]">{category}</h2>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
                 {cards.map((card) => (
                   <MemoryCardView
@@ -85,7 +85,7 @@ function MemoryCardView({
       ) : (
         <p className="text-sm leading-6">{card.rule}</p>
       )}
-      <p className="mt-3 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--faint)]">{card.source}</p>
+      <p className="mt-3 text-xs font-medium tracking-[-0.01em] text-[var(--faint)]">{card.source}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <GhostButton onClick={() => onChange({ active: !card.active })}>{card.active ? "Active" : "Off"}</GhostButton>
         {editing ? (

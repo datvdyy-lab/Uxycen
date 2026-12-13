@@ -67,6 +67,15 @@ body {
   color: var(--ink);
   background: var(--bg-from);
   font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.65;
+  letter-spacing: -0.011em;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.034em;
+  line-height: 1.14;
 }
 
 .num {
@@ -76,8 +85,8 @@ body {
 
 .app-backdrop {
   background:
-    radial-gradient(980px 520px at 110% -8%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 58%),
-    radial-gradient(760px 460px at -12% 8%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 52%),
+    radial-gradient(980px 520px at 110% -8%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%),
+    radial-gradient(760px 460px at -12% 8%, color-mix(in srgb, var(--accent-2) 8%, transparent), transparent 58%),
     linear-gradient(135deg, var(--bg-from) 0%, var(--bg-via) 55%, var(--bg-to) 100%);
 }
 

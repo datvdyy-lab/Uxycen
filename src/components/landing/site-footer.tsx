@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
 const LINKS = [
   { href: "#problems", label: "Problems" },
   { href: "#why-uxycen", label: "Why Uxycen" },
   { href: "#how-it-works", label: "How It Works" },
+  { href: "#neptune", label: "Neptune" },
   { href: "#preview", label: "Live Preview" },
   { href: "#features", label: "Workspace" },
   { href: "#waitlist", label: "Waitlist" },
@@ -36,9 +36,8 @@ export function SiteFooter() {
             </Link>
           </nav>
         </div>
-        <div className="flex flex-col gap-4 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="border-t border-[var(--line)] pt-6">
           <p className="text-xs text-[var(--faint)]">© {new Date().getFullYear()} Uxycen</p>
-          <ThemeSwitcher />
         </div>
       </div>
     </footer>

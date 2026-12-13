@@ -201,7 +201,7 @@ export function CommandCenter() {
         {offer ? (
           <div className="mt-4 rounded-3xl border border-[var(--line)] bg-[var(--accent-soft)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">Co-pilot counter-offer</p>
+              <p className="text-xs font-medium tracking-[-0.01em] text-[var(--faint)]">Co-pilot counter-offer</p>
               <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium">
                 {offer.engine}
               </span>

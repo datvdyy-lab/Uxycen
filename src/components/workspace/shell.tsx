@@ -2,17 +2,18 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Brain, Briefcase, LayoutDashboard, LogIn, LogOut, RotateCcw, Wallet } from "lucide-react";
-import { Logo, Num } from "@/components/brand";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { Brain, Briefcase, LayoutDashboard, LogIn, LogOut, RotateCcw, Settings, Wallet } from "lucide-react";
+import { Logo, NeptuneMark, Num } from "@/components/brand";
 import { CommandCenter } from "@/components/workspace/command-center";
 import { CareerView } from "@/components/workspace/career-view";
 import { MemoryView } from "@/components/workspace/memory-view";
+import { NeptuneChat } from "@/components/workspace/neptune-chat";
+import { SettingsView } from "@/components/workspace/settings-view";
 import { StoreProvider, useStore } from "@/components/workspace/store";
 import { WalletView } from "@/components/workspace/wallet-view";
 import { formatClock } from "@/lib/format";
 
-type View = "today" | "career" | "wallet" | "memory";
+type View = "today" | "career" | "wallet" | "memory" | "settings";
 
 const NAV: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
   { id: "today", label: "Today", icon: LayoutDashboard },
@@ -23,7 +24,7 @@ const NAV: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
 
 function readView(): View {
   const value = new URLSearchParams(window.location.search).get("view");
-  if (value === "career" || value === "wallet" || value === "memory") return value;
+  if (value === "career" || value === "wallet" || value === "memory" || value === "settings") return value;
   return "today";
 }
 
@@ -38,6 +39,7 @@ export function WorkspaceShell() {
 function WorkspaceFrame() {
   const [view, setView] = useState<View>(readView);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [neptuneOpen, setNeptuneOpen] = useState(false);
   const store = useStore();
   const clock = useSyncExternalStore(
     (callback) => {
@@ -68,6 +70,16 @@ function WorkspaceFrame() {
           {NAV.map((item) => (
             <NavButton key={item.id} item={item} active={view === item.id} onClick={() => open(item.id)} />
           ))}
+          <button
+            type="button"
+            onClick={() => open("settings")}
+            className={`mt-4 flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
+              view === "settings" ? "bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
+            }`}
+          >
+            <Settings size={16} />
+            Settings
+          </button>
         </nav>
       </aside>
       <div className="min-w-0">
@@ -80,7 +92,22 @@ function WorkspaceFrame() {
             </p>
           </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <ThemeSwitcher compact />
+            <button
+              type="button"
+              onClick={() => setNeptuneOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 text-sm font-semibold text-[var(--accent)]"
+            >
+              <NeptuneMark size={18} />
+              Neptune
+            </button>
+            <button
+              type="button"
+              onClick={() => open("settings")}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium md:hidden"
+            >
+              <Settings size={14} />
+              Settings
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -119,8 +146,10 @@ function WorkspaceFrame() {
           {view === "career" ? <CareerView /> : null}
           {view === "wallet" ? <WalletView /> : null}
           {view === "memory" ? <MemoryView /> : null}
+          {view === "settings" ? <SettingsView /> : null}
         </div>
       </div>
+      {neptuneOpen ? <NeptuneChat onClose={() => setNeptuneOpen(false)} /> : null}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--line)] bg-[var(--header)] backdrop-blur-xl md:hidden" aria-label="Workspace">
         {NAV.map((item) => (
           <NavButton key={item.id} item={item} active={view === item.id} onClick={() => open(item.id)} stacked />

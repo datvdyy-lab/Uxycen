@@ -16,10 +16,22 @@ export type TimelineKind = "career" | "focus" | "meal" | "social";
 
 export type EngineName = "Gemini" | "Workers AI" | "Smart Engine";
 
+export type SurveyAnswer = {
+  question: string;
+  answer: string;
+};
+
 export type Persona = {
   displayName: string;
   stage: string;
   city: string;
+  birthDate: string;
+  career: string;
+  education: string;
+  nationality: string;
+  location: string;
+  surveySkipped: boolean;
+  survey: SurveyAnswer[];
 };
 
 export type Vibes = {

@@ -83,7 +83,7 @@ export function HeroPreview({ studio = false }: { studio?: boolean }) {
   return (
     <div className={studio ? "panel rounded-[28px] p-5 md:p-7" : "panel rounded-[28px] p-5"}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+        <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">
           Negotiated co-planning
         </p>
         <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]">
@@ -121,7 +121,7 @@ export function HeroPreview({ studio = false }: { studio?: boolean }) {
         ))}
       </div>
       <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--accent-soft)] p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--faint)]">Counter-offer</p>
+        <p className="text-xs font-medium tracking-[-0.01em] text-[var(--faint)]">Counter-offer</p>
         <p className="mt-2 text-sm font-medium leading-6">{offer.whatYouGet}</p>
         <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{offer.howRebalances}</p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-[var(--good)]">

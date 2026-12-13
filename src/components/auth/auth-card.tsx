@@ -6,20 +6,104 @@ import { useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { fieldClass } from "@/components/workspace/ui";
+import { writeSignupPersona } from "@/lib/profile";
 import { supabaseBrowser } from "@/lib/supabase/browser";
+import { SURVEY_QUESTIONS } from "@/lib/survey";
+import type { Persona, SurveyAnswer } from "@/lib/types";
 
 type Tab = "in" | "up";
+type Step = "account" | "survey";
+
+const EMPTY_PERSON = {
+  displayName: "",
+  birthDate: "",
+  career: "",
+  education: "",
+  nationality: "",
+  location: "",
+};
 
 export function AuthCard() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("in");
-  const [name, setName] = useState("");
+  const [step, setStep] = useState<Step>("account");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [person, setPerson] = useState(EMPTY_PERSON);
+  const [answers, setAnswers] = useState<string[]>(() => SURVEY_QUESTIONS.map(() => ""));
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
-  async function onSubmit(event: React.FormEvent) {
+  function persona(survey: SurveyAnswer[], surveySkipped: boolean): Persona {
+    return {
+      displayName: person.displayName.trim(),
+      stage: person.career.trim(),
+      city: person.location.trim(),
+      birthDate: person.birthDate,
+      career: person.career.trim(),
+      education: person.education.trim(),
+      nationality: person.nationality.trim(),
+      location: person.location.trim(),
+      surveySkipped,
+      survey,
+    };
+  }
+
+  async function finish(surveySkipped: boolean) {
+    setError("");
+    setPending(true);
+    const survey: SurveyAnswer[] = surveySkipped
+      ? []
+      : SURVEY_QUESTIONS.map((question, index) => ({ question, answer: answers[index]?.trim() ?? "" }));
+    const profile = persona(survey, surveySkipped);
+    writeSignupPersona(profile);
+    const supabase = supabaseBrowser();
+    if (!supabase) {
+      setPending(false);
+      router.push("/app");
+      return;
+    }
+    const result = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: profile.displayName,
+          birth_date: profile.birthDate,
+          career: profile.career,
+          education: profile.education,
+          nationality: profile.nationality,
+          location: profile.location,
+        },
+      },
+    });
+    if (result.error) {
+      setPending(false);
+      setError(result.error.message);
+      return;
+    }
+    const userId = result.data.user?.id;
+    if (userId) {
+      await supabase.from("profiles").update({
+        display_name: profile.displayName,
+        stage: profile.stage,
+        city: profile.city,
+        birth_date: profile.birthDate,
+        career: profile.career,
+        education: profile.education,
+        nationality: profile.nationality,
+        location: profile.location,
+        survey: profile.survey,
+        survey_skipped: profile.surveySkipped,
+        updated_at: new Date().toISOString(),
+      }).eq("id", userId);
+    }
+    setPending(false);
+    router.push("/app");
+    router.refresh();
+  }
+
+  async function signIn(event: React.FormEvent) {
     event.preventDefault();
     setError("");
     const supabase = supabaseBrowser();
@@ -28,14 +112,7 @@ export function AuthCard() {
       return;
     }
     setPending(true);
-    const result =
-      tab === "up"
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: { data: { display_name: name.trim() || undefined } },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
+    const result = await supabase.auth.signInWithPassword({ email, password });
     setPending(false);
     if (result.error) {
       setError(result.error.message);
@@ -47,7 +124,7 @@ export function AuthCard() {
 
   return (
     <main className="grid min-h-screen place-items-center px-4 py-12">
-      <div className="w-full max-w-md">
+      <div className={`w-full ${tab === "up" ? "max-w-2xl" : "max-w-md"}`}>
         <div className="mb-6 flex items-center justify-between gap-3">
           <Link href="/" aria-label="Uxycen home">
             <Logo />
@@ -58,68 +135,123 @@ export function AuthCard() {
           <div className="grid grid-cols-2 rounded-full bg-[var(--accent-soft)] p-1 text-sm">
             <button
               type="button"
-              onClick={() => setTab("in")}
+              onClick={() => {
+                setTab("in");
+                setStep("account");
+                setError("");
+              }}
               className={`h-10 rounded-full ${tab === "in" ? "bg-[var(--surface-strong)] font-semibold" : "text-[var(--muted)]"}`}
             >
               Sign In
             </button>
             <button
               type="button"
-              onClick={() => setTab("up")}
+              onClick={() => {
+                setTab("up");
+                setStep("account");
+                setError("");
+              }}
               className={`h-10 rounded-full ${tab === "up" ? "bg-[var(--surface-strong)] font-semibold" : "text-[var(--muted)]"}`}
             >
               Sign Up
             </button>
           </div>
-          <form onSubmit={onSubmit} className="mt-5 grid gap-3">
-            {tab === "up" ? (
-              <label className="grid gap-1.5 text-sm">
-                <span className="font-medium">Display name <span className="font-normal text-[var(--faint)]">(optional)</span></span>
-                <input className={fieldClass} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
-              </label>
-            ) : null}
-            <label className="grid gap-1.5 text-sm">
-              <span className="font-medium">Email</span>
-              <input
-                required
-                type="email"
-                autoComplete="email"
-                className={fieldClass}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </label>
-            <div className="grid gap-1.5 text-sm">
-              <span className="flex items-center justify-between gap-3">
-                <label htmlFor="password" className="font-medium">
-                  Password
-                </label>
-                {tab === "in" ? (
-                  <button type="button" className="text-xs font-medium text-[var(--accent)]" onClick={() => undefined}>
-                    Forgot password?
-                  </button>
-                ) : null}
-              </span>
-              <input
-                id="password"
-                required
-                type="password"
-                minLength={6}
-                autoComplete={tab === "in" ? "current-password" : "new-password"}
-                className={fieldClass}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </div>
-            {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-            <button
-              type="submit"
-              disabled={pending}
-              className="mt-1 h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60"
+
+          {tab === "in" ? (
+            <form onSubmit={signIn} className="mt-5 grid gap-3">
+              <Label label="Email">
+                <input required type="email" autoComplete="email" className={fieldClass} value={email} onChange={(event) => setEmail(event.target.value)} />
+              </Label>
+              <PasswordField value={password} onChange={setPassword} showForgot />
+              {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+              <button type="submit" disabled={pending} className="mt-1 h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
+                {pending ? "Please wait…" : "Sign in"}
+              </button>
+            </form>
+          ) : step === "account" ? (
+            <form
+              className="mt-5 grid gap-3 sm:grid-cols-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setError("");
+                setStep("survey");
+              }}
             >
-              {pending ? "Please wait…" : tab === "in" ? "Sign in" : "Create account"}
-            </button>
-          </form>
+              <p className="sm:col-span-2 text-sm leading-6 text-[var(--muted)]">
+                These details are required. Neptune uses them to understand you before the workspace opens.
+              </p>
+              <Label label="Name">
+                <input required className={fieldClass} value={person.displayName} onChange={(event) => setPerson({ ...person, displayName: event.target.value })} autoComplete="name" />
+              </Label>
+              <Label label="Birth date">
+                <input required type="date" className={fieldClass} value={person.birthDate} onChange={(event) => setPerson({ ...person, birthDate: event.target.value })} />
+              </Label>
+              <Label label="Career">
+                <input required className={fieldClass} value={person.career} onChange={(event) => setPerson({ ...person, career: event.target.value })} />
+              </Label>
+              <Label label="Education">
+                <input required className={fieldClass} value={person.education} onChange={(event) => setPerson({ ...person, education: event.target.value })} />
+              </Label>
+              <Label label="Nationality">
+                <input required className={fieldClass} value={person.nationality} onChange={(event) => setPerson({ ...person, nationality: event.target.value })} />
+              </Label>
+              <Label label="Location">
+                <input required className={fieldClass} value={person.location} onChange={(event) => setPerson({ ...person, location: event.target.value })} />
+              </Label>
+              <Label label="Email">
+                <input required type="email" autoComplete="email" className={fieldClass} value={email} onChange={(event) => setEmail(event.target.value)} />
+              </Label>
+              <PasswordField value={password} onChange={setPassword} />
+              {error ? <p className="text-sm text-[var(--danger)] sm:col-span-2">{error}</p> : null}
+              <button type="submit" className="h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] sm:col-span-2">
+                Continue to survey
+              </button>
+            </form>
+          ) : (
+            <form
+              className="mt-5 grid gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void finish(false);
+              }}
+            >
+              <div>
+                <p className="text-lg font-semibold">Ten questions for Neptune</p>
+                <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
+                  Answer what you want. You can skip the survey. Your personal details stay.
+                </p>
+              </div>
+              {SURVEY_QUESTIONS.map((question, index) => (
+                <label key={question} className="grid gap-1.5 text-sm">
+                  <span className="font-medium leading-6">{index + 1}. {question}</span>
+                  <textarea
+                    rows={2}
+                    className={`${fieldClass} py-3 leading-6`}
+                    value={answers[index]}
+                    onChange={(event) => {
+                      const next = [...answers];
+                      next[index] = event.target.value;
+                      setAnswers(next);
+                    }}
+                  />
+                </label>
+              ))}
+              {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+              <div className="flex flex-wrap gap-3">
+                <button type="submit" disabled={pending} className="h-11 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
+                  {pending ? "Please wait…" : "Finish and open workspace"}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => void finish(true)}
+                  className="h-11 rounded-full border border-[var(--line)] px-5 text-sm font-medium"
+                >
+                  Skip survey
+                </button>
+              </div>
+            </form>
+          )}
         </div>
         <p className="mt-4 text-center text-sm">
           <Link href="/app" className="font-semibold text-[var(--accent)]">
@@ -128,5 +260,49 @@ export function AuthCard() {
         </p>
       </div>
     </main>
+  );
+}
+
+function Label({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="grid gap-1.5 text-sm">
+      <span className="font-medium">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function PasswordField({
+  value,
+  onChange,
+  showForgot = false,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  showForgot?: boolean;
+}) {
+  return (
+    <div className="grid gap-1.5 text-sm">
+      <span className="flex items-center justify-between gap-3">
+        <label htmlFor="password" className="font-medium">
+          Password
+        </label>
+        {showForgot ? (
+          <button type="button" className="text-xs font-medium text-[var(--accent)]" onClick={() => undefined}>
+            Forgot password?
+          </button>
+        ) : null}
+      </span>
+      <input
+        id="password"
+        required
+        type="password"
+        minLength={6}
+        autoComplete={showForgot ? "current-password" : "new-password"}
+        className={fieldClass}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
   );
 }

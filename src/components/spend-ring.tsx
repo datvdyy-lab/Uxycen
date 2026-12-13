@@ -36,7 +36,7 @@ export function SpendRing({
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--faint)]">{label}</p>
+          <p className="text-[11px] font-medium tracking-[-0.01em] text-[var(--faint)]">{label}</p>
           <p className="mt-1 text-2xl font-semibold tracking-tight">
             <Num>{hkd(spent)}</Num>
           </p>

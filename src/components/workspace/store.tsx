@@ -5,6 +5,7 @@ import { deriveBudget, memoryImpact, mealBanner, pacingLabel } from "@/lib/budge
 import { dayKey } from "@/lib/dates";
 import { roundMoney } from "@/lib/format";
 import { careerFromDraft, type JobDraft } from "@/lib/job-parse";
+import { clearSignupPersona, completePersona, readSignupPersona } from "@/lib/profile";
 import { pullState, pushState, readSession, signOut, type SessionProfile } from "@/lib/remote-sync";
 import { createSeed } from "@/lib/seed";
 import type {
@@ -17,6 +18,8 @@ import type {
   MemoryCategory,
   NegotiateResult,
   Nutrition,
+  Persona,
+  SurveyAnswer,
   TimelineItem,
 } from "@/lib/types";
 
@@ -45,6 +48,7 @@ type StoreValue = {
   updateMemory: (id: string, patch: Partial<Pick<MemoryCard, "rule" | "active" | "pinned" | "category">>) => void;
   deleteMemory: (id: string) => void;
   reset: () => void;
+  updatePersona: (persona: Persona) => void;
   signOut: () => Promise<void>;
 };
 
@@ -64,20 +68,44 @@ type Action =
   | { type: "memory"; card: Pick<MemoryCard, "category" | "rule"> }
   | { type: "patch-memory"; id: string; patch: Partial<Pick<MemoryCard, "rule" | "active" | "pinned" | "category">> }
   | { type: "delete-memory"; id: string }
+  | { type: "persona"; persona: Persona }
   | { type: "reset" };
 
 function loadState() {
+  const seed = createSeed();
+  let state = seed;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createSeed();
-    const parsed = JSON.parse(raw) as AppState;
-    if (parsed.version !== 1 || !Array.isArray(parsed.expenses) || !Array.isArray(parsed.timeline)) {
-      return createSeed();
+    if (raw) {
+      const parsed = JSON.parse(raw) as AppState;
+      if (parsed.version === 1 && Array.isArray(parsed.expenses) && Array.isArray(parsed.timeline)) {
+        state = { ...parsed, persona: completePersona(parsed.persona, seed.persona) };
+      }
     }
-    return parsed;
   } catch {
-    return createSeed();
+    state = seed;
   }
+  const signup = readSignupPersona();
+  if (!signup) return state;
+  clearSignupPersona();
+  const persona = completePersona(signup, state.persona);
+  const answers = persona.survey.filter((item) => item.answer.trim());
+  return {
+    ...state,
+    persona,
+    memories: answers.length ? [onboardingMemory(answers), ...state.memories] : state.memories,
+  };
+}
+
+function onboardingMemory(answers: SurveyAnswer[]): MemoryCard {
+  return {
+    id: crypto.randomUUID(),
+    category: "Behavioral Patterns",
+    rule: answers.map((item) => item.answer.trim()).join(". "),
+    source: "Learned from onboarding",
+    active: true,
+    pinned: false,
+  };
 }
 
 function rescheduleAt(iso: string) {
@@ -179,6 +207,11 @@ function reducer(state: AppState, action: Action): AppState {
       };
     case "delete-memory":
       return { ...state, memories: state.memories.filter((card) => card.id !== action.id) };
+    case "persona":
+      return {
+        ...state,
+        persona: action.persona,
+      };
     default:
       return state;
   }
@@ -343,6 +376,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateMemory: (id, patch) => dispatch({ type: "patch-memory", id, patch }),
     deleteMemory: (id) => dispatch({ type: "delete-memory", id }),
     reset: () => dispatch({ type: "reset" }),
+    updatePersona: (persona) => dispatch({ type: "persona", persona }),
     signOut: async () => {
       await signOut();
       setSession(null);

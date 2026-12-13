@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 
 const LINKS = [
   { href: "#problems", label: "Problems" },
   { href: "#why-uxycen", label: "Why Uxycen" },
   { href: "#how-it-works", label: "How It Works" },
+  { href: "#neptune", label: "Neptune" },
   { href: "#preview", label: "Live Preview" },
   { href: "#waitlist", label: "Waitlist" },
 ];
@@ -31,7 +31,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
-          <ThemeSwitcher compact />
           <Link href="/auth" className="whitespace-nowrap text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]">
             Sign In
           </Link>
@@ -61,7 +60,6 @@ export function SiteHeader() {
               </a>
             ))}
           </nav>
-          <ThemeSwitcher />
           <div className="flex gap-3">
             <Link href="/auth" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-medium">
               Sign In
