@@ -77,7 +77,7 @@ async function tryWorkers(input: NegotiateInput): Promise<NegotiateResult | null
           {
             role: "system",
             content:
-              "You are Uxycen's co-pilot. Reply with JSON only. Keep the savings floor intact and hard deadlines safe. Be specific about HK$ amounts.",
+              "You are Neptune, the assistant inside Uxycen. Reply with JSON only. Keep the savings floor intact and hard deadlines safe. Be specific about HK$ amounts.",
           },
           { role: "user", content: promptFor(input) },
         ],

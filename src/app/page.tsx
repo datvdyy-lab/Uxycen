@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { NeptuneMark, Num } from "@/components/brand";
 import { HeroPreview } from "@/components/landing/hero-preview";
+import { Reveal } from "@/components/motion";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { HowSteps } from "@/components/landing/how-steps";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -118,7 +119,7 @@ export default function HomePage() {
       <SiteHeader />
       <main>
         <section className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-16 md:px-8 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div>
+          <div className="motion-in">
             <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">
               For final-year students and fresh graduates
             </p>
@@ -126,33 +127,36 @@ export default function HomePage() {
               Negotiate the day you actually have.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[var(--muted)]">
-              Uxycen is an adaptive life-and-career co-pilot. It holds interview deadlines, meals, and your Hong Kong spending allowance in one conversation, then re-balances when real life changes — without a rigid streak and without another spreadsheet.
+              Neptune is Uxycen’s adaptive life-and-career assistant. It holds interview deadlines, meals, and your Hong Kong spending allowance in one conversation, then re-balances when real life changes — without a rigid streak and without another spreadsheet.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
                 href="#waitlist"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+                className="motion-press inline-flex h-12 items-center justify-center rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
               >
                 Join Early Access Waitlist
               </a>
               <Link
                 href="/app"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 text-sm font-semibold"
+                className="motion-press inline-flex h-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 text-sm font-semibold"
               >
                 Try Interactive Workspace
               </Link>
             </div>
             <dl className="mt-8 grid gap-3 sm:grid-cols-3">
               {["Zero-spreadsheet setup", "Real-time HK$ guardrails", "100% editable AI memory"].map((item) => (
-                <div key={item} className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-3">
+                <div key={item} className="motion-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-3">
                   <dt className="text-sm font-medium leading-5">{item}</dt>
                 </div>
               ))}
             </dl>
           </div>
-          <HeroPreview />
+          <div className="motion-in" style={{ animationDelay: "120ms" }}>
+            <HeroPreview />
+          </div>
         </section>
 
+        <Reveal>
         <section id="problems" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">What gets in the way</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
@@ -165,7 +169,7 @@ export default function HomePage() {
             {PROBLEMS.map((problem, index) => {
               const Icon = problem.icon;
               return (
-                <article key={problem.title} className="panel grid gap-4 rounded-[28px] p-6 md:grid-cols-[auto_1fr] md:p-8">
+                <article key={problem.title} className="panel motion-card grid gap-4 rounded-[28px] p-6 md:grid-cols-[auto_1fr] md:p-8">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
                     <Icon size={20} />
                   </div>
@@ -183,11 +187,13 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="why-uxycen" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Why Uxycen</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
-            A co-pilot that negotiates, instead of a tracker that scolds.
+            Neptune negotiates, instead of a tracker that scolds.
           </h2>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Spreadsheets remember numbers and forget your Thursday. Chatbots remember the last sentence and forget the savings floor. Uxycen keeps both, and shows its working.
@@ -221,7 +227,7 @@ export default function HomePage() {
             {PILLARS.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <article key={pillar.title} className="panel rounded-[28px] p-6">
+                <article key={pillar.title} className="panel motion-card rounded-[28px] p-6">
                   <Icon className="text-[var(--accent)]" size={20} />
                   <h3 className="mt-4 text-xl font-semibold tracking-tight">{pillar.title}</h3>
                   <p className="num mt-2 text-sm leading-7 text-[var(--muted)]">{pillar.body}</p>
@@ -230,7 +236,9 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="how-it-works" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">How negotiated co-planning works</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">
@@ -243,7 +251,9 @@ export default function HomePage() {
             <HowSteps />
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="neptune" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <div className="flex items-center gap-3 text-[var(--accent)]">
             <NeptuneMark size={28} />
@@ -270,14 +280,16 @@ export default function HomePage() {
                 body: "What Neptune learns becomes a card: your words, a locked plan, or the survey you chose to answer. Pin it, rewrite it, or delete it.",
               },
             ].map((item) => (
-              <article key={item.title} className="panel rounded-[28px] p-6">
+              <article key={item.title} className="panel motion-card rounded-[28px] p-6">
                 <h3 className="text-xl font-semibold">{item.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{item.body}</p>
               </article>
             ))}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="preview" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-8 md:px-8">
           <div className="mb-8 max-w-2xl">
             <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Live preview</p>
@@ -288,7 +300,9 @@ export default function HomePage() {
           </div>
           <HeroPreview studio />
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="features" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Workspace</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Four views, one plan.</h2>
@@ -299,7 +313,7 @@ export default function HomePage() {
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
               return (
-                <Link key={feature.href} href={feature.href} className="panel group rounded-[28px] p-6 transition hover:-translate-y-0.5">
+                <Link key={feature.href} href={feature.href} className="panel motion-card group rounded-[28px] p-6">
                   <Icon className="text-[var(--accent)]" size={20} />
                   <h3 className="mt-4 text-xl font-semibold tracking-tight">{feature.title}</h3>
                   <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{feature.body}</p>
@@ -309,14 +323,16 @@ export default function HomePage() {
             })}
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section id="waitlist" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
           <div className="panel grid gap-10 rounded-[32px] p-6 md:grid-cols-[1.1fr_0.9fr] md:p-10">
             <div>
               <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Early access</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Get the workspace when it opens wider.</h2>
               <p className="mt-4 text-base leading-7 text-[var(--muted)]">
-                Tell us where you are — final year, job hunting, or the first role — and the one outcome you want the co-pilot to protect. You can also skip the list and use the interactive workspace now.
+                Tell us where you are — final year, job hunting, or the first role — and the one outcome you want Neptune to protect. You can also skip the list and use the interactive workspace now.
               </p>
               <Link href="/app" className="mt-6 inline-flex text-sm font-semibold text-[var(--accent)]">
                 Or try the workspace as a guest
@@ -325,7 +341,9 @@ export default function HomePage() {
             <WaitlistForm />
           </div>
         </section>
+        </Reveal>
 
+        <Reveal>
         <section className="mx-auto w-full max-w-6xl px-4 pb-20 md:px-8">
           <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] px-6 py-6 md:px-8">
             <h2 className="text-2xl font-semibold tracking-[-0.03em]">Theme</h2>
@@ -337,6 +355,7 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
       </main>
       <SiteFooter />
     </>

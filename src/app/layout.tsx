@@ -17,12 +17,12 @@ export const metadata: Metadata = {
     template: "%s · Uxycen",
   },
   description:
-    "Uxycen is an adaptive life-and-career co-pilot for final-year students and fresh graduates. It negotiates schedules, job deadlines, meals, and spending allowances together.",
+    "Neptune is Uxycen’s adaptive life-and-career assistant for final-year students and fresh graduates. It negotiates schedules, job deadlines, meals, and spending allowances together.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full">
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         <div className="app-backdrop pointer-events-none fixed inset-0 -z-10" />

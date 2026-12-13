@@ -32,7 +32,7 @@ export function CareerView() {
       </div>
       <div className="grid gap-3 xl:grid-cols-4">
         {CAREER_STAGES.map((stage) => (
-          <section key={stage} className="panel rounded-[24px] p-3">
+          <section key={stage} className="panel motion-card rounded-[24px] p-3">
             <h3 className="px-2 py-2 text-sm font-semibold">
               {stage}
               <span className="num ml-2 text-[var(--faint)]">

@@ -25,18 +25,18 @@ export function SiteHeader() {
         </Link>
         <nav className="ml-4 hidden items-center gap-4 text-[13px] text-[var(--muted)] lg:flex" aria-label="Page sections">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="whitespace-nowrap hover:text-[var(--ink)]">
+            <a key={link.href} href={link.href} className="link-draw whitespace-nowrap hover:text-[var(--ink)]">
               {link.label}
             </a>
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
-          <Link href="/auth" className="whitespace-nowrap text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]">
+          <Link href="/auth" className="link-draw whitespace-nowrap text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]">
             Sign In
           </Link>
           <Link
             href="/app"
-            className="whitespace-nowrap rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)]"
+            className="motion-press whitespace-nowrap rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)]"
           >
             Launch Workspace
           </Link>

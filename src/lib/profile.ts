@@ -1,17 +1,53 @@
-import type { Persona, SurveyAnswer } from "@/lib/types";
+import type { JobStatus, Persona, SurveyAnswer } from "@/lib/types";
 
 export const SIGNUP_KEY = "uxycen-signup-profile";
 
+export function careerLabel(jobStatus: JobStatus, company: string, jobTitle: string) {
+  if (jobStatus === "No Job") return "No Job";
+  const title = jobTitle.trim();
+  const employer = company.trim();
+  if (title && employer) return `${title} at ${employer}`;
+  return title || employer || "Custom";
+}
+
+export function inferCareer(persona: Partial<Persona> | null | undefined): {
+  jobStatus: JobStatus;
+  company: string;
+  jobTitle: string;
+} {
+  if (persona?.jobStatus === "No Job") return { jobStatus: "No Job", company: "", jobTitle: "" };
+  if (persona?.jobStatus === "Custom") {
+    return {
+      jobStatus: "Custom",
+      company: persona.company?.trim() || "",
+      jobTitle: persona.jobTitle?.trim() || "",
+    };
+  }
+  const career = persona?.career?.trim() || "";
+  if (!career || /^no job$/i.test(career)) return { jobStatus: "No Job", company: "", jobTitle: "" };
+  const at = career.match(/^(.*?)\s+at\s+(.+)$/i);
+  if (at) return { jobStatus: "Custom", jobTitle: at[1].trim(), company: at[2].trim() };
+  return { jobStatus: "Custom", jobTitle: career, company: persona?.company?.trim() || "" };
+}
+
 export function completePersona(persona: Partial<Persona> | null | undefined, fallback: Persona): Persona {
+  const career = inferCareer(persona);
+  const storedCareer = persona?.career?.trim();
+  const location = persona?.location || persona?.city || fallback.location;
   return {
     displayName: persona?.displayName || fallback.displayName,
-    stage: persona?.stage || fallback.stage,
-    city: persona?.city || fallback.city,
+    stage:
+      persona?.stage ||
+      (career.jobStatus === "No Job" ? "No Job" : career.jobTitle || fallback.stage),
+    city: persona?.city || persona?.location || fallback.city,
     birthDate: persona?.birthDate || "",
-    career: persona?.career || "",
+    jobStatus: career.jobStatus,
+    company: career.company,
+    jobTitle: career.jobTitle,
+    career: storedCareer || careerLabel(career.jobStatus, career.company, career.jobTitle),
     education: persona?.education || "",
     nationality: persona?.nationality || "",
-    location: persona?.location || persona?.city || fallback.location,
+    location,
     surveySkipped: Boolean(persona?.surveySkipped),
     survey: Array.isArray(persona?.survey) ? persona.survey.filter(isAnswer) : [],
   };

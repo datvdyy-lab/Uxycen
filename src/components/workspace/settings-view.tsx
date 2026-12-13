@@ -1,20 +1,36 @@
 "use client";
 
 import { useState } from "react";
+import { CareerEducationFields } from "@/components/profile/career-fields";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { MemoryView } from "@/components/workspace/memory-view";
 import { useStore } from "@/components/workspace/store";
 import { fieldClass, PrimaryButton } from "@/components/workspace/ui";
-import type { Persona } from "@/lib/types";
+import { careerLabel } from "@/lib/profile";
+import type { JobStatus, Persona } from "@/lib/types";
 
 export function SettingsView() {
   const store = useStore();
-  const [form, setForm] = useState<Persona>(store.state.persona);
+  const [draft, setDraft] = useState<Persona | null>(null);
   const [saved, setSaved] = useState(false);
+  const form = draft ?? store.state.persona;
 
   function set<K extends keyof Persona>(key: K, value: Persona[K]) {
     setSaved(false);
-    setForm((current) => ({ ...current, [key]: value }));
+    setDraft((current) => ({ ...(current ?? store.state.persona), [key]: value }));
+  }
+
+  function setJobStatus(jobStatus: JobStatus) {
+    setSaved(false);
+    setDraft((current) => {
+      const base = current ?? store.state.persona;
+      return {
+        ...base,
+        jobStatus,
+        company: jobStatus === "No Job" ? "" : base.company,
+        jobTitle: jobStatus === "No Job" ? "" : base.jobTitle,
+      };
+    });
   }
 
   return (
@@ -25,21 +41,38 @@ export function SettingsView() {
           Neptune uses this when you talk. You can change any of it later. Nothing here is locked.
         </p>
         <form
-          className="mt-6 grid gap-4 md:grid-cols-2"
+          className="mt-6 grid items-start gap-4 md:grid-cols-2"
           onSubmit={(event) => {
             event.preventDefault();
+            const jobStatus: JobStatus = form.jobStatus === "Custom" ? "Custom" : "No Job";
+            const company = jobStatus === "Custom" ? form.company.trim() : "";
+            const jobTitle = jobStatus === "Custom" ? form.jobTitle.trim() : "";
             store.updatePersona({
               ...form,
+              jobStatus,
+              company,
+              jobTitle,
+              education: form.education.trim(),
+              career: careerLabel(jobStatus, company, jobTitle),
               city: form.location || form.city,
-              stage: form.career || form.stage,
+              stage: jobStatus === "No Job" ? "No Job" : jobTitle || form.stage,
             });
+            setDraft(null);
             setSaved(true);
           }}
         >
           <Field label="Name" value={form.displayName} onChange={(value) => set("displayName", value)} required />
           <Field label="Birth date" type="date" value={form.birthDate} onChange={(value) => set("birthDate", value)} required />
-          <Field label="Career" value={form.career} onChange={(value) => set("career", value)} required />
-          <Field label="Education" value={form.education} onChange={(value) => set("education", value)} required />
+          <CareerEducationFields
+            jobStatus={form.jobStatus}
+            company={form.company}
+            jobTitle={form.jobTitle}
+            education={form.education}
+            onJobStatus={setJobStatus}
+            onCompany={(value) => set("company", value)}
+            onJobTitle={(value) => set("jobTitle", value)}
+            onEducation={(value) => set("education", value)}
+          />
           <Field label="Nationality" value={form.nationality} onChange={(value) => set("nationality", value)} required />
           <Field label="Location" value={form.location} onChange={(value) => set("location", value)} required />
           <div className="md:col-span-2 flex flex-wrap items-center gap-3">
@@ -102,7 +135,7 @@ function Field({
         type={type}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={fieldClass}
+        className={`${fieldClass} h-11`}
       />
     </label>
   );

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Paperclip, Send, X } from "lucide-react";
 import { NeptuneMark } from "@/components/brand";
 import { useStore } from "@/components/workspace/store";
+import { interpretAccountEdit } from "@/lib/account-edit";
 import { hkd } from "@/lib/format";
 import { neptuneContext, type ChatAttachment, type ChatTurn } from "@/lib/neptune";
 
@@ -53,6 +54,16 @@ export function NeptuneChat({ onClose }: { onClose: () => void }) {
     const sent = files;
     setFiles([]);
     setBusy(true);
+    const edit = interpretAccountEdit(content, store.state);
+    if (edit) {
+      store.applyAccountEdit(edit);
+      setTurns((current) => [
+        ...current,
+        { role: "assistant", content: `Done. ${edit.summary.join(" ")} That’s saved on this account.` },
+      ]);
+      setBusy(false);
+      return;
+    }
     const context = neptuneContext({
       persona: store.state.persona,
       memories: store.state.memories.filter((card) => card.active).map((card) => card.rule),
@@ -86,14 +97,14 @@ export function NeptuneChat({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
       <button type="button" className="absolute inset-0 bg-slate-950/30" aria-label="Close Neptune" onClick={onClose} />
-      <section className="panel-strong relative flex h-full w-full max-w-md flex-col rounded-none border-y-0 border-r-0 sm:rounded-l-[28px]">
+      <section className="panel-strong sheet-in relative flex h-full w-full max-w-md flex-col rounded-none border-y-0 border-r-0 sm:rounded-l-[28px]">
         <header className="flex items-center gap-3 border-b border-[var(--line)] px-5 py-4">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
             <NeptuneMark size={22} />
           </span>
           <div>
             <p className="font-semibold tracking-[-0.03em]">Neptune</p>
-            <p className="text-sm text-[var(--muted)]">A conversation, not a command.</p>
+            <p className="text-sm text-[var(--muted)]">Say what to change. It updates the account.</p>
           </div>
           <button type="button" className="ml-auto rounded-full p-2 text-[var(--muted)]" aria-label="Close" onClick={onClose}>
             <X size={18} />

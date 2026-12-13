@@ -75,7 +75,7 @@ function MemoryCardView({
   const [draft, setDraft] = useState(card.rule);
 
   return (
-    <article className={`panel rounded-[24px] p-4 ${card.active ? "" : "opacity-60"}`}>
+    <article className={`panel motion-card rounded-[24px] p-4 ${card.active ? "" : "opacity-60"}`}>
       {editing ? (
         <textarea
           className={`${fieldClass} h-28 py-2`}

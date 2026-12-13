@@ -77,6 +77,9 @@ function personaFromProfile(row: Record<string, unknown> | null | undefined): Pe
       city: "Hong Kong",
       birthDate: "",
       career: "",
+      jobStatus: "No Job",
+      company: "",
+      jobTitle: "",
       education: "",
       nationality: "",
       location: "Hong Kong",
@@ -153,13 +156,34 @@ export async function pullState(userId: string): Promise<AppState | null> {
     savingsFloor: Number(row.savings_floor),
     cycleDaysRemaining: Number(row.cycle_days_remaining),
     tomorrowCapDelta: Number(row.tomorrow_cap_delta ?? 0),
+    ...unpackDayMeta(row.day_meta),
     vibes: row.vibes,
     expenses,
     career: careerItems,
     memories: memoryCards,
     timeline: Array.isArray(row.timeline) ? row.timeline : [],
-    dayMeta: row.day_meta ?? {},
     negotiatedToday: Boolean(row.negotiated_today),
+  };
+}
+
+const CAP_KEY = "__dailyCapOverride";
+
+function packDayMeta(state: AppState) {
+  const meta: AppState["dayMeta"] = { ...state.dayMeta };
+  delete meta[CAP_KEY];
+  if (typeof state.dailyCapOverride === "number") {
+    meta[CAP_KEY] = { cap: state.dailyCapOverride, negotiated: true };
+  }
+  return meta;
+}
+
+function unpackDayMeta(raw: unknown) {
+  const meta: AppState["dayMeta"] = raw && typeof raw === "object" ? { ...(raw as AppState["dayMeta"]) } : {};
+  const packed = meta[CAP_KEY];
+  delete meta[CAP_KEY];
+  return {
+    dayMeta: meta,
+    dailyCapOverride: packed && typeof packed.cap === "number" ? packed.cap : null,
   };
 }
 
@@ -176,13 +200,13 @@ export async function pushState(userId: string, state: AppState) {
     tomorrow_cap_delta: state.tomorrowCapDelta,
     vibes: state.vibes,
     timeline: state.timeline,
-    day_meta: state.dayMeta,
+    day_meta: packDayMeta(state),
     negotiated_today: state.negotiatedToday,
     updated_at: now,
   });
   if (planner.error) return { ok: false as const, missing: unavailable(planner.error) };
 
-  const profileUpdate = await supabase.from("profiles").update({
+  const profileBase = {
     display_name: state.persona.displayName,
     stage: state.persona.stage,
     city: state.persona.city,
@@ -194,14 +218,23 @@ export async function pushState(userId: string, state: AppState) {
     survey: state.persona.survey,
     survey_skipped: state.persona.surveySkipped,
     updated_at: now,
+  };
+  const profileUpdate = await supabase.from("profiles").update({
+    ...profileBase,
+    job_status: state.persona.jobStatus,
+    company: state.persona.company,
+    job_title: state.persona.jobTitle,
   }).eq("id", userId);
   if (profileUpdate.error) {
-    await supabase.from("profiles").update({
-      display_name: state.persona.displayName,
-      stage: state.persona.stage,
-      city: state.persona.city,
-      updated_at: now,
-    }).eq("id", userId);
+    const retry = await supabase.from("profiles").update(profileBase).eq("id", userId);
+    if (retry.error) {
+      await supabase.from("profiles").update({
+        display_name: state.persona.displayName,
+        stage: state.persona.stage,
+        city: state.persona.city,
+        updated_at: now,
+      }).eq("id", userId);
+    }
   }
 
   const careerRows = state.career.map((item) => ({
