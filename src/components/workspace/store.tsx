@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { applyAccountEdit, type AccountEdit } from "@/lib/account-edit";
 import { deriveBudget, memoryImpact, mealBanner, pacingLabel } from "@/lib/budget";
 import { dayKey } from "@/lib/dates";
 import { roundMoney } from "@/lib/format";
@@ -39,6 +40,7 @@ type StoreValue = {
   deleteExpense: (id: string) => void;
   setVibe: (key: keyof AppState["vibes"], value: number) => void;
   applyNegotiation: (result: NegotiateResult) => void;
+  applyAccountEdit: (edit: AccountEdit) => void;
   addCareer: (draft: JobDraft) => void;
   setCareerStage: (id: string, stage: CareerStage) => void;
   deleteCareer: (id: string) => void;
@@ -60,6 +62,7 @@ type Action =
   | { type: "delete-expense"; id: string }
   | { type: "vibe"; key: keyof AppState["vibes"]; value: number }
   | { type: "negotiate"; result: NegotiateResult }
+  | { type: "account"; edit: AccountEdit }
   | { type: "career"; draft: JobDraft }
   | { type: "stage"; id: string; stage: CareerStage }
   | { type: "delete-career"; id: string }
@@ -79,7 +82,11 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed.version === 1 && Array.isArray(parsed.expenses) && Array.isArray(parsed.timeline)) {
-        state = { ...parsed, persona: completePersona(parsed.persona, seed.persona) };
+        state = {
+          ...parsed,
+          persona: completePersona(parsed.persona, seed.persona),
+          dailyCapOverride: typeof parsed.dailyCapOverride === "number" ? parsed.dailyCapOverride : null,
+        };
       }
     }
   } catch {
@@ -147,6 +154,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, vibes: { ...state.vibes, [action.key]: action.value } };
     case "negotiate":
       return applyNegotiation(state, action.result);
+    case "account":
+      return applyAccountEdit(state, action.edit);
     case "career": {
       const created = careerFromDraft(action.draft);
       return {
@@ -367,6 +376,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     deleteExpense: (id) => dispatch({ type: "delete-expense", id }),
     setVibe: (key, vibe) => dispatch({ type: "vibe", key, value: vibe }),
     applyNegotiation: (result) => dispatch({ type: "negotiate", result }),
+    applyAccountEdit: (edit) => dispatch({ type: "account", edit }),
     addCareer: (draft) => dispatch({ type: "career", draft }),
     setCareerStage: (id, stage) => dispatch({ type: "stage", id, stage }),
     deleteCareer: (id) => dispatch({ type: "delete-career", id }),

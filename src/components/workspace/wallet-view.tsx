@@ -45,7 +45,7 @@ export function WalletView() {
           note={`${balanced} balanced · ${quick} quick grab`}
         />
       </div>
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <h2 className="text-lg font-semibold tracking-tight">Seven days against the cap</h2>
         <p className="text-sm text-[var(--muted)]">Highlighted days were re-balanced by negotiated co-planning.</p>
         <div className="mt-6 flex h-52 items-end gap-3">
@@ -70,7 +70,7 @@ export function WalletView() {
           ))}
         </div>
       </section>
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold tracking-tight">Ledger</h2>
           <div className="flex flex-wrap gap-2">

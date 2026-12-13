@@ -95,7 +95,7 @@ function WorkspaceFrame() {
             <button
               type="button"
               onClick={() => setNeptuneOpen(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 text-sm font-semibold text-[var(--accent)]"
+              className="neptune-launch inline-flex h-10 items-center gap-2 rounded-full bg-[var(--accent-soft)] px-3 text-sm font-semibold text-[var(--accent)]"
             >
               <NeptuneMark size={18} />
               Neptune
@@ -141,7 +141,7 @@ function WorkspaceFrame() {
             )}
           </div>
         </header>
-        <div className="px-4 py-5 pb-28 md:px-6 md:pb-10">
+        <div key={view} className="view-enter px-4 py-5 pb-28 md:px-6 md:pb-10">
           {view === "today" ? <CommandCenter /> : null}
           {view === "career" ? <CareerView /> : null}
           {view === "wallet" ? <WalletView /> : null}
@@ -175,7 +175,7 @@ function NavButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${stacked ? "flex-col justify-center gap-1 py-3 text-[11px]" : ""} ${
+      className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm transition hover:bg-[var(--accent-soft)] ${stacked ? "flex-col justify-center gap-1 py-3 text-[11px]" : ""} ${
         active ? "bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
       }`}
     >

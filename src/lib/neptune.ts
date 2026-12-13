@@ -47,5 +47,5 @@ export function localNeptuneReply(message: string, files: string[]) {
   const attached = files.length
     ? ` I have ${files.join(", ")} with this message, and I’ll keep that in view.`
     : "";
-  return `${heard}${attached} I can talk through the day with you, hold your savings floor, and remember what you correct. If you want the plan itself to move, pitch the change on Today and lock it in. Nothing I learn stays hidden from you.`;
+  return `${heard}${attached} Tell me what to change and I’ll update the account: safe to spend, a school, a job, a rule, or an expense. If you want the day re-balanced, you can still pitch it on Today and lock it in.`;
 }

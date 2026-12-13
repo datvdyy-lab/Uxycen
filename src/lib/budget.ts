@@ -16,7 +16,9 @@ export function spentOn(state: AppState, key = dayKey()) {
 
 export function deriveBudget(state: AppState) {
   const pool = poolOf(state);
-  const dailyCap = roundMoney(pool / state.cycleDaysRemaining);
+  const days = state.cycleDaysRemaining > 0 ? state.cycleDaysRemaining : 1;
+  const calculated = roundMoney(pool / days);
+  const dailyCap = state.dailyCapOverride == null ? calculated : roundMoney(state.dailyCapOverride);
   const spent = spentOn(state);
   const remainingToday = roundMoney(dailyCap - spent);
   const tomorrowCap = roundMoney(Math.max(0, dailyCap + state.tomorrowCapDelta));

@@ -29,7 +29,7 @@ const STEPS = [
   {
     n: "04",
     title: "Inspect and edit what Uxycen learns",
-    body: "Locking the plan writes a plain-English rule into the Memory Bank. You can edit the wording, pin it, turn it off, or delete it. Nothing the co-pilot remembers is hidden in a prompt you cannot see.",
+    body: "Locking the plan writes a plain-English rule into the Memory Bank. You can edit the wording, pin it, turn it off, or delete it. Nothing Neptune remembers is hidden in a prompt you cannot see.",
     visual: "Memory",
     lines: ["Learned from dinner negotiation", "Social dinners are fine if tomorrow absorbs the difference", "Pin, edit, or delete"],
   },
@@ -47,7 +47,7 @@ export function HowSteps() {
             <button
               type="button"
               onClick={() => setActive(index)}
-              className={`w-full rounded-3xl border p-5 text-left transition ${
+              className={`motion-card w-full rounded-3xl border p-5 text-left ${
                 index === active
                   ? "border-[var(--accent)] bg-[var(--surface)] shadow-[var(--shadow)]"
                   : "border-[var(--line)] bg-transparent hover:bg-[var(--surface)]"

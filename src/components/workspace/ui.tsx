@@ -28,7 +28,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="panel-strong relative z-10 max-h-[90vh] w-full max-w-lg overflow-auto rounded-3xl p-5"
+        className="panel-strong motion-in relative z-10 max-h-[90vh] w-full max-w-lg overflow-auto rounded-3xl p-5"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
@@ -70,7 +70,7 @@ export function PrimaryButton({
       type="button"
       {...props}
       className={cn(
-        "inline-flex h-11 items-center justify-center rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60",
+        "motion-press inline-flex h-11 items-center justify-center rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60",
         className,
       )}
     >
@@ -89,7 +89,7 @@ export function GhostButton({
       type="button"
       {...props}
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-full border border-[var(--line)] px-3 text-sm font-medium",
+        "motion-press inline-flex h-10 items-center justify-center rounded-full border border-[var(--line)] px-3 text-sm font-medium",
         className,
       )}
     >

@@ -1,6 +1,6 @@
 # Uxycen
 
-Adaptive life-and-career co-pilot for final-year students and fresh graduates. It negotiates schedules, job deadlines, meals, and a Hong Kong spending allowance in one workspace.
+Neptune is Uxycen’s adaptive life-and-career assistant for final-year students and fresh graduates. It negotiates schedules, job deadlines, meals, and a Hong Kong spending allowance in one workspace.
 
 ## Run
 

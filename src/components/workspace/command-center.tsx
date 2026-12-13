@@ -97,11 +97,13 @@ export function CommandCenter() {
   return (
     <div className="grid gap-5">
       <section className="grid gap-5 xl:grid-cols-[0.9fr_1.1fr]">
-        <article className="panel rounded-[28px] p-5">
+        <article className="panel motion-card rounded-[28px] p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold tracking-tight">Safe to spend</h2>
-              <p className="text-sm text-[var(--muted)]">Today against the daily cap</p>
+              <p className="text-sm text-[var(--muted)]">
+                Today against the daily cap · <Num>{hkd(budget.dailyCap)}</Num>
+              </p>
             </div>
             <PrimaryButton onClick={() => setLogOpen(true)}>Quick Log Meal / Expense</PrimaryButton>
           </div>
@@ -113,7 +115,7 @@ export function CommandCenter() {
             <span className="text-[var(--faint)]"> · moves with Treat Yourself</span>
           </p>
         </article>
-        <article className="panel rounded-[28px] p-5">
+        <article className="panel motion-card rounded-[28px] p-5">
           <h2 className="text-lg font-semibold tracking-tight">How the cap is built</h2>
           <dl className="mt-4 grid gap-2 text-sm">
             <Row label="Monthly income" value={hkd(state.monthlyIncome)} />
@@ -201,7 +203,7 @@ export function CommandCenter() {
         {offer ? (
           <div className="mt-4 rounded-3xl border border-[var(--line)] bg-[var(--accent-soft)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-medium tracking-[-0.01em] text-[var(--faint)]">Co-pilot counter-offer</p>
+              <p className="text-xs font-medium tracking-[-0.01em] text-[var(--faint)]">Neptune counter-offer</p>
               <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium">
                 {offer.engine}
               </span>

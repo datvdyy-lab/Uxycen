@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
+import { CareerEducationFields } from "@/components/profile/career-fields";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { fieldClass } from "@/components/workspace/ui";
-import { writeSignupPersona } from "@/lib/profile";
+import { careerLabel, writeSignupPersona } from "@/lib/profile";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { SURVEY_QUESTIONS } from "@/lib/survey";
-import type { Persona, SurveyAnswer } from "@/lib/types";
+import type { JobStatus, Persona, SurveyAnswer } from "@/lib/types";
 
 type Tab = "in" | "up";
 type Step = "account" | "survey";
@@ -17,7 +18,9 @@ type Step = "account" | "survey";
 const EMPTY_PERSON = {
   displayName: "",
   birthDate: "",
-  career: "",
+  jobStatus: "" as "" | JobStatus,
+  company: "",
+  jobTitle: "",
   education: "",
   nationality: "",
   location: "",
@@ -35,12 +38,19 @@ export function AuthCard() {
   const [pending, setPending] = useState(false);
 
   function persona(survey: SurveyAnswer[], surveySkipped: boolean): Persona {
+    const jobStatus: JobStatus = person.jobStatus === "Custom" ? "Custom" : "No Job";
+    const company = jobStatus === "Custom" ? person.company.trim() : "";
+    const jobTitle = jobStatus === "Custom" ? person.jobTitle.trim() : "";
+    const career = careerLabel(jobStatus, company, jobTitle);
     return {
       displayName: person.displayName.trim(),
-      stage: person.career.trim(),
+      stage: jobStatus === "No Job" ? "No Job" : jobTitle || career,
       city: person.location.trim(),
       birthDate: person.birthDate,
-      career: person.career.trim(),
+      career,
+      jobStatus,
+      company,
+      jobTitle,
       education: person.education.trim(),
       nationality: person.nationality.trim(),
       location: person.location.trim(),
@@ -71,6 +81,9 @@ export function AuthCard() {
           display_name: profile.displayName,
           birth_date: profile.birthDate,
           career: profile.career,
+          job_status: profile.jobStatus,
+          company: profile.company,
+          job_title: profile.jobTitle,
           education: profile.education,
           nationality: profile.nationality,
           location: profile.location,
@@ -90,6 +103,9 @@ export function AuthCard() {
         city: profile.city,
         birth_date: profile.birthDate,
         career: profile.career,
+        job_status: profile.jobStatus,
+        company: profile.company,
+        job_title: profile.jobTitle,
         education: profile.education,
         nationality: profile.nationality,
         location: profile.location,
@@ -131,7 +147,7 @@ export function AuthCard() {
           </Link>
           <ThemeSwitcher compact />
         </div>
-        <div className="panel rounded-[28px] p-6">
+        <div className="panel motion-in rounded-[28px] p-6">
           <div className="grid grid-cols-2 rounded-full bg-[var(--accent-soft)] p-1 text-sm">
             <button
               type="button"
@@ -170,7 +186,7 @@ export function AuthCard() {
             </form>
           ) : step === "account" ? (
             <form
-              className="mt-5 grid gap-3 sm:grid-cols-2"
+              className="mt-5 grid items-start gap-3 sm:grid-cols-2"
               onSubmit={(event) => {
                 event.preventDefault();
                 setError("");
@@ -186,12 +202,23 @@ export function AuthCard() {
               <Label label="Birth date">
                 <input required type="date" className={fieldClass} value={person.birthDate} onChange={(event) => setPerson({ ...person, birthDate: event.target.value })} />
               </Label>
-              <Label label="Career">
-                <input required className={fieldClass} value={person.career} onChange={(event) => setPerson({ ...person, career: event.target.value })} />
-              </Label>
-              <Label label="Education">
-                <input required className={fieldClass} value={person.education} onChange={(event) => setPerson({ ...person, education: event.target.value })} />
-              </Label>
+              <CareerEducationFields
+                jobStatus={person.jobStatus}
+                company={person.company}
+                jobTitle={person.jobTitle}
+                education={person.education}
+                onJobStatus={(jobStatus) =>
+                  setPerson({
+                    ...person,
+                    jobStatus,
+                    company: jobStatus === "No Job" ? "" : person.company,
+                    jobTitle: jobStatus === "No Job" ? "" : person.jobTitle,
+                  })
+                }
+                onCompany={(company) => setPerson({ ...person, company })}
+                onJobTitle={(jobTitle) => setPerson({ ...person, jobTitle })}
+                onEducation={(education) => setPerson({ ...person, education })}
+              />
               <Label label="Nationality">
                 <input required className={fieldClass} value={person.nationality} onChange={(event) => setPerson({ ...person, nationality: event.target.value })} />
               </Label>

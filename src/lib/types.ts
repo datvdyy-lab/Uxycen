@@ -21,12 +21,17 @@ export type SurveyAnswer = {
   answer: string;
 };
 
+export type JobStatus = "No Job" | "Custom";
+
 export type Persona = {
   displayName: string;
   stage: string;
   city: string;
   birthDate: string;
   career: string;
+  jobStatus: JobStatus;
+  company: string;
+  jobTitle: string;
   education: string;
   nationality: string;
   location: string;
@@ -99,6 +104,8 @@ export type AppState = {
   savingsFloor: number;
   cycleDaysRemaining: number;
   tomorrowCapDelta: number;
+  /** When set, Neptune replaced the calculated daily cap. Null uses the pool formula. */
+  dailyCapOverride: number | null;
   vibes: Vibes;
   expenses: Expense[];
   career: CareerItem[];

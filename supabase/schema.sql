@@ -175,6 +175,9 @@ create policy "planner delete own" on public.planner_state
 
 alter table public.profiles add column if not exists birth_date date;
 alter table public.profiles add column if not exists career text;
+alter table public.profiles add column if not exists job_status text;
+alter table public.profiles add column if not exists company text;
+alter table public.profiles add column if not exists job_title text;
 alter table public.profiles add column if not exists education text;
 alter table public.profiles add column if not exists nationality text;
 alter table public.profiles add column if not exists location text;
