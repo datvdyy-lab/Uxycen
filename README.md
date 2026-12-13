@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uxycen
 
-## Getting Started
+Adaptive life-and-career co-pilot for final-year students and fresh graduates. It negotiates schedules, job deadlines, meals, and a Hong Kong spending allowance in one workspace.
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The marketing page, `/auth`, and `/app` all work without accounts. `/app` loads a guest demo (Alex Chan, fresh grad, Hong Kong) from local storage.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Production output is a Cloudflare Worker via vinext. Deploy with:
 
-## Learn More
+```bash
+npx @vinext/cloudflare deploy
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` turn on email/password auth, waitlist storage, and per-user sync. Without them, the app stays in guest demo mode.
+- `GEMINI_API_KEY` is the first negotiate provider. If it is missing or times out, the route tries Cloudflare Workers AI (`AI` binding, `@cf/meta/llama-3.3-70b-instruct-fp8-fast`), then the built-in engine in `src/lib/uxycen-engine.ts`.
 
-## Deploy on Vercel
+Run `supabase/schema.sql` in the Supabase SQL editor before expecting remote writes. Until those tables exist, waitlist and workspace changes confirm locally.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Theme
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Light, dark, and system. System follows local time: light from 06:00–18:00, dark from 18:00–06:00, rechecked every minute. The choice is stored in `localStorage` and, when you are signed in, on `profiles.theme`.

@@ -1,0 +1,157 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { Brain, Briefcase, LayoutDashboard, LogIn, LogOut, RotateCcw, Wallet } from "lucide-react";
+import { Logo, Num } from "@/components/brand";
+import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { CommandCenter } from "@/components/workspace/command-center";
+import { CareerView } from "@/components/workspace/career-view";
+import { MemoryView } from "@/components/workspace/memory-view";
+import { StoreProvider, useStore } from "@/components/workspace/store";
+import { WalletView } from "@/components/workspace/wallet-view";
+import { formatClock } from "@/lib/format";
+
+type View = "today" | "career" | "wallet" | "memory";
+
+const NAV: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
+  { id: "today", label: "Today", icon: LayoutDashboard },
+  { id: "career", label: "Career", icon: Briefcase },
+  { id: "wallet", label: "Wallet", icon: Wallet },
+  { id: "memory", label: "Memory", icon: Brain },
+];
+
+function readView(): View {
+  const value = new URLSearchParams(window.location.search).get("view");
+  if (value === "career" || value === "wallet" || value === "memory") return value;
+  return "today";
+}
+
+export function WorkspaceShell() {
+  return (
+    <StoreProvider>
+      <WorkspaceFrame />
+    </StoreProvider>
+  );
+}
+
+function WorkspaceFrame() {
+  const [view, setView] = useState<View>(readView);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const store = useStore();
+  const clock = useSyncExternalStore(
+    (callback) => {
+      const id = window.setInterval(callback, 1000);
+      return () => window.clearInterval(id);
+    },
+    () => formatClock(),
+    () => "--:--",
+  );
+  const persona = store.session
+    ? `${store.session.name} · ${store.session.stage || store.state.persona.stage} · ${store.session.city || store.state.persona.city}`
+    : `${store.state.persona.displayName} · ${store.state.persona.stage} · ${store.state.persona.city}`;
+
+  function open(next: View) {
+    setView(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", next);
+    window.history.replaceState(null, "", url);
+  }
+
+  return (
+    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-[var(--line)] bg-[var(--surface)] p-4 md:flex">
+        <Link href="/" aria-label="Uxycen home">
+          <Logo />
+        </Link>
+        <nav className="mt-8 grid gap-1" aria-label="Workspace">
+          {NAV.map((item) => (
+            <NavButton key={item.id} item={item} active={view === item.id} onClick={() => open(item.id)} />
+          ))}
+        </nav>
+      </aside>
+      <div className="min-w-0">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-[var(--line)] bg-[var(--header)] px-4 py-3 backdrop-blur-xl">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{persona}</p>
+            <p className="text-[11px] text-[var(--faint)]">
+              {store.session ? "Signed in" : "Demo"} · {store.sync === "synced" ? "Synced" : "On this device"} ·{" "}
+              <Num>{clock}</Num>
+            </p>
+          </div>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+            <ThemeSwitcher compact />
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirmReset) {
+                  setConfirmReset(true);
+                  return;
+                }
+                store.reset();
+                setConfirmReset(false);
+              }}
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
+            >
+              <RotateCcw size={14} />
+              {confirmReset ? "Confirm reset" : "Reset Demo Data"}
+            </button>
+            {store.session ? (
+              <button
+                type="button"
+                onClick={() => void store.signOut()}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
+              >
+                <LogOut size={14} /> Sign Out
+              </button>
+            ) : (
+              <Link
+                href="/auth"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-ink)]"
+              >
+                <LogIn size={14} /> Sign In
+              </Link>
+            )}
+          </div>
+        </header>
+        <div className="px-4 py-5 pb-28 md:px-6 md:pb-10">
+          {view === "today" ? <CommandCenter /> : null}
+          {view === "career" ? <CareerView /> : null}
+          {view === "wallet" ? <WalletView /> : null}
+          {view === "memory" ? <MemoryView /> : null}
+        </div>
+      </div>
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--line)] bg-[var(--header)] backdrop-blur-xl md:hidden" aria-label="Workspace">
+        {NAV.map((item) => (
+          <NavButton key={item.id} item={item} active={view === item.id} onClick={() => open(item.id)} stacked />
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function NavButton({
+  item,
+  active,
+  onClick,
+  stacked = false,
+}: {
+  item: (typeof NAV)[number];
+  active: boolean;
+  onClick: () => void;
+  stacked?: boolean;
+}) {
+  const Icon = item.icon;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${stacked ? "flex-col justify-center gap-1 py-3 text-[11px]" : ""} ${
+        active ? "bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
+      }`}
+    >
+      <Icon size={16} />
+      {item.label}
+    </button>
+  );
+}

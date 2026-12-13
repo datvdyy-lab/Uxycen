@@ -1,0 +1,220 @@
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import type { AppState, CareerItem, Expense, MemoryCard, ThemeMode } from "@/lib/types";
+
+export type SessionProfile = {
+  id: string;
+  email: string;
+  name: string;
+  stage: string | null;
+  city: string | null;
+  theme: ThemeMode | null;
+};
+
+type RowError = { code?: string; message?: string } | null;
+
+function unavailable(error: RowError) {
+  if (!error) return false;
+  return (
+    error.code === "42P01" ||
+    error.code === "PGRST205" ||
+    /relation|schema cache|does not exist|could not find/i.test(error.message ?? "")
+  );
+}
+
+export async function readSession(): Promise<SessionProfile | null> {
+  const supabase = supabaseBrowser();
+  if (!supabase) return null;
+  const { data, error } = await supabase.auth.getSession();
+  if (error || !data.session?.user) return null;
+  const user = data.session.user;
+  const fallback =
+    (typeof user.user_metadata?.display_name === "string" && user.user_metadata.display_name) ||
+    user.email?.split("@")[0] ||
+    "Signed in";
+  const profile = await supabase
+    .from("profiles")
+    .select("display_name, stage, city, theme")
+    .eq("id", user.id)
+    .maybeSingle();
+  const theme = profile.data?.theme;
+  return {
+    id: user.id,
+    email: user.email ?? "",
+    name: profile.data?.display_name || fallback,
+    stage: profile.data?.stage ?? null,
+    city: profile.data?.city ?? null,
+    theme: theme === "light" || theme === "dark" || theme === "system" ? theme : null,
+  };
+}
+
+export async function syncTheme(mode: ThemeMode) {
+  const supabase = supabaseBrowser();
+  if (!supabase) return;
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return;
+  await supabase.from("profiles").update({ theme: mode, updated_at: new Date().toISOString() }).eq("id", user.id);
+}
+
+export async function pullState(userId: string): Promise<AppState | null> {
+  const supabase = supabaseBrowser();
+  if (!supabase) return null;
+  const [planner, career, transactions, memories, profile] = await Promise.all([
+    supabase.from("planner_state").select("*").eq("user_id", userId).maybeSingle(),
+    supabase.from("career_items").select("*").eq("user_id", userId),
+    supabase.from("transactions").select("*").eq("user_id", userId),
+    supabase.from("memory_cards").select("*").eq("user_id", userId),
+    supabase.from("profiles").select("display_name, stage, city").eq("id", userId).maybeSingle(),
+  ]);
+  if (
+    unavailable(planner.error) ||
+    unavailable(career.error) ||
+    unavailable(transactions.error) ||
+    unavailable(memories.error)
+  ) {
+    return null;
+  }
+  if (planner.error || career.error || transactions.error || memories.error) return null;
+  if (!planner.data) return null;
+
+  const row = planner.data;
+  const expenses: Expense[] = (transactions.data ?? []).map((item) => ({
+    id: String(item.id),
+    title: String(item.title),
+    amount: Number(item.amount),
+    category: item.category,
+    nutrition: item.nutrition,
+    dayKey: String(item.day_key),
+    inPool: Boolean(item.in_pool),
+    createdAt: String(item.created_at),
+  }));
+  const careerItems: CareerItem[] = (career.data ?? []).map((item) => ({
+    id: String(item.id),
+    company: String(item.company),
+    role: String(item.role),
+    stage: item.stage,
+    location: String(item.location ?? ""),
+    deadline: item.deadline ? String(item.deadline) : null,
+    notes: String(item.notes ?? ""),
+    tasks: Array.isArray(item.tasks) ? item.tasks : [],
+  }));
+  const memoryCards: MemoryCard[] = (memories.data ?? []).map((item) => ({
+    id: String(item.id),
+    category: item.category,
+    rule: String(item.rule),
+    source: String(item.source),
+    active: Boolean(item.active),
+    pinned: Boolean(item.pinned),
+  }));
+
+  return {
+    version: 1,
+    persona: {
+      displayName: profile.data?.display_name || "Alex Chan",
+      stage: profile.data?.stage || "Fresh Grad",
+      city: profile.data?.city || "HK",
+    },
+    monthlyIncome: Number(row.monthly_income),
+    fixedCosts: Number(row.fixed_costs),
+    savingsFloor: Number(row.savings_floor),
+    cycleDaysRemaining: Number(row.cycle_days_remaining),
+    tomorrowCapDelta: Number(row.tomorrow_cap_delta ?? 0),
+    vibes: row.vibes,
+    expenses,
+    career: careerItems,
+    memories: memoryCards,
+    timeline: Array.isArray(row.timeline) ? row.timeline : [],
+    dayMeta: row.day_meta ?? {},
+    negotiatedToday: Boolean(row.negotiated_today),
+  };
+}
+
+export async function pushState(userId: string, state: AppState) {
+  const supabase = supabaseBrowser();
+  if (!supabase) return { ok: false as const };
+  const now = new Date().toISOString();
+  const planner = await supabase.from("planner_state").upsert({
+    user_id: userId,
+    monthly_income: state.monthlyIncome,
+    fixed_costs: state.fixedCosts,
+    savings_floor: state.savingsFloor,
+    cycle_days_remaining: state.cycleDaysRemaining,
+    tomorrow_cap_delta: state.tomorrowCapDelta,
+    vibes: state.vibes,
+    timeline: state.timeline,
+    day_meta: state.dayMeta,
+    negotiated_today: state.negotiatedToday,
+    updated_at: now,
+  });
+  if (planner.error) return { ok: false as const, missing: unavailable(planner.error) };
+
+  await supabase.from("profiles").update({
+    display_name: state.persona.displayName,
+    stage: state.persona.stage,
+    city: state.persona.city,
+    updated_at: now,
+  }).eq("id", userId);
+
+  const careerRows = state.career.map((item) => ({
+    id: item.id,
+    user_id: userId,
+    company: item.company,
+    role: item.role,
+    stage: item.stage,
+    location: item.location,
+    deadline: item.deadline,
+    notes: item.notes,
+    tasks: item.tasks,
+  }));
+  const expenseRows = state.expenses.map((item) => ({
+    id: item.id,
+    user_id: userId,
+    title: item.title,
+    amount: item.amount,
+    category: item.category,
+    nutrition: item.nutrition,
+    day_key: item.dayKey,
+    in_pool: item.inPool,
+    created_at: item.createdAt,
+  }));
+  const memoryRows = state.memories.map((item) => ({
+    id: item.id,
+    user_id: userId,
+    category: item.category,
+    rule: item.rule,
+    source: item.source,
+    active: item.active,
+    pinned: item.pinned,
+  }));
+
+  const replaced = await Promise.all([
+    replaceOwned(userId, "career_items", careerRows),
+    replaceOwned(userId, "transactions", expenseRows),
+    replaceOwned(userId, "memory_cards", memoryRows),
+  ]);
+  return { ok: replaced.every(Boolean) };
+}
+
+async function replaceOwned(
+  userId: string,
+  table: "career_items" | "transactions" | "memory_cards",
+  rows: Record<string, unknown>[],
+) {
+  const supabase = supabaseBrowser();
+  if (!supabase) return false;
+  if (rows.length) {
+    const saved = await supabase.from(table).upsert(rows);
+    if (saved.error) return false;
+    const ids = rows.map((row) => String(row.id));
+    const removed = await supabase.from(table).delete().eq("user_id", userId).not("id", "in", `(${ids.join(",")})`);
+    return !removed.error;
+  }
+  const removed = await supabase.from(table).delete().eq("user_id", userId);
+  return !removed.error;
+}
+
+export async function signOut() {
+  const supabase = supabaseBrowser();
+  if (!supabase) return;
+  await supabase.auth.signOut();
+}
