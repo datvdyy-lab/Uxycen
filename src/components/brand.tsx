@@ -1,18 +1,10 @@
+import Image from "next/image";
 import { cn } from "@/lib/format";
 
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-semibold tracking-[-0.03em]", className)}>
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <circle cx="11" cy="11" r="8.25" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="1.6" />
-        <path
-          d="M11 3.2a7.8 7.8 0 0 1 6.4 11.6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
+      <Image src="/uxycen-mark.png" alt="" width={641} height={628} unoptimized loading="eager" className="h-[22px] w-auto" />
       Uxycen
     </span>
   );
