@@ -84,7 +84,7 @@ function WorkspaceFrame() {
           <button
             type="button"
             onClick={() => open("settings")}
-            className={`mt-4 flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
+            className={`nav-shift mt-4 flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${
               view === "settings" ? "bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
             }`}
           >
@@ -114,7 +114,7 @@ function WorkspaceFrame() {
             <button
               type="button"
               onClick={() => open("settings")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium md:hidden"
+              className="motion-press inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium md:hidden"
             >
               <Settings size={14} />
               Settings
@@ -129,7 +129,7 @@ function WorkspaceFrame() {
                 store.reset();
                 setConfirmReset(false);
               }}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
+              className="motion-press inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
             >
               <RotateCcw size={14} />
               {confirmReset ? "Confirm reset" : "Reset Demo Data"}
@@ -138,14 +138,14 @@ function WorkspaceFrame() {
               <button
                 type="button"
                 onClick={() => void store.signOut()}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
+                className="motion-press inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 text-xs font-medium"
               >
                 <LogOut size={14} /> Sign Out
               </button>
             ) : (
               <Link
                 href="/auth"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-ink)]"
+                className="motion-press inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3 text-xs font-semibold text-[var(--accent-ink)]"
               >
                 <LogIn size={14} /> Sign In
               </Link>
@@ -195,7 +195,7 @@ function NavButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm transition hover:bg-[var(--accent-soft)] ${stacked ? "flex-col justify-center gap-1 py-3 text-[11px]" : ""} ${
+      className={`nav-shift flex items-center gap-2 rounded-2xl px-3 py-2 text-sm hover:bg-[var(--accent-soft)] ${stacked ? "nav-shift-up flex-col justify-center gap-1 py-3 text-[11px]" : ""} ${
         active ? "bg-[var(--accent-soft)] font-semibold text-[var(--ink)]" : "text-[var(--muted)]"
       }`}
     >

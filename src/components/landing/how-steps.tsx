@@ -60,7 +60,7 @@ export function HowSteps() {
           </li>
         ))}
       </ol>
-      <aside className="panel sticky top-24 rounded-[28px] p-6">
+      <aside className="panel motion-card sticky top-24 rounded-[28px] p-6">
         <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">{step.visual}</p>
         <h3 className="mt-3 text-2xl font-semibold tracking-tight">{step.title}</h3>
         <ul className="mt-5 grid gap-3">

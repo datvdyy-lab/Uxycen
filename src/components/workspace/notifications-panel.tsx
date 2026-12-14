@@ -59,7 +59,7 @@ export function NotificationsPanel() {
   }
 
   return (
-    <section className="panel rounded-[28px] p-5">
+    <section className="panel motion-card rounded-[28px] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold tracking-tight">Neptune Suggestions & Notifications</h2>

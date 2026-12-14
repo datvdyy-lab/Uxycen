@@ -1,3 +1,4 @@
+import { requestHasDeveloperAccess } from "@/lib/developer-phrase";
 import { GUEST_DAILY_LIMIT, FREE_DAILY_LIMIT, usageFrom, utcDateKey, type AiUsage } from "@/lib/ai-quota";
 import { parseCookieHeader, supabaseFromRequest } from "@/lib/supabase/request";
 
@@ -52,6 +53,16 @@ export async function readAiUsage(request: Request): Promise<UsageResult> {
 }
 
 export async function consumeAiUsage(request: Request): Promise<UsageResult> {
+  if (requestHasDeveloperAccess(request)) {
+    const current = await settleUsage(request, false);
+    return {
+      usage: {
+        ...current.usage,
+        limited: false,
+        remaining: Math.max(current.usage.remaining, 1),
+      },
+    };
+  }
   return settleUsage(request, true);
 }
 

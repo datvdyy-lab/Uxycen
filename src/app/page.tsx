@@ -18,6 +18,7 @@ import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { HowSteps } from "@/components/landing/how-steps";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
+import { FeedbackSection } from "@/components/landing/feedback-section";
 import { WaitlistForm } from "@/components/landing/waitlist-form";
 
 const PROBLEMS = [
@@ -143,7 +144,7 @@ export default function HomePage() {
                 Try Interactive Workspace
               </Link>
             </div>
-            <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+            <dl className="motion-stagger mt-8 grid gap-3 sm:grid-cols-3">
               {["Zero-spreadsheet setup", "Real-time HK$ guardrails", "100% editable AI memory"].map((item) => (
                 <div key={item} className="motion-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 py-3">
                   <dt className="text-sm font-medium leading-5">{item}</dt>
@@ -165,7 +166,7 @@ export default function HomePage() {
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Final year and the first job hunt are not a productivity aesthetic. They are a calendar, a tight month, and a lot of small decisions that currently live in apps that refuse to speak to each other.
           </p>
-          <div className="mt-12 grid gap-5">
+          <div className="motion-stagger mt-12 grid gap-5">
             {PROBLEMS.map((problem, index) => {
               const Icon = problem.icon;
               return (
@@ -223,7 +224,7 @@ export default function HomePage() {
               </tbody>
             </table>
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <div className="motion-stagger mt-8 grid gap-4 md:grid-cols-2">
             {PILLARS.map((pillar) => {
               const Icon = pillar.icon;
               return (
@@ -265,7 +266,7 @@ export default function HomePage() {
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Neptune is Uxycen’s assistant. You open it from the workspace and talk the way you would to someone who already knows your day. It can read a file you attach, and every rule it keeps is sitting in a memory bank you can edit.
           </p>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
+          <div className="motion-stagger mt-10 grid gap-4 md:grid-cols-3">
             {[
               {
                 title: "Talk it through",
@@ -309,7 +310,7 @@ export default function HomePage() {
           <p className="mt-4 max-w-2xl text-lg leading-8 text-[var(--muted)]">
             Open any of them in guest demo mode. The data is a realistic Hong Kong month, and reset is one button if you want the seed back.
           </p>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="motion-stagger mt-10 grid gap-4 md:grid-cols-2">
             {FEATURES.map((feature) => {
               const Icon = feature.icon;
               return (
@@ -327,7 +328,7 @@ export default function HomePage() {
 
         <Reveal>
         <section id="waitlist" className="scroll-mt-24 mx-auto w-full max-w-6xl px-4 py-20 md:px-8">
-          <div className="panel grid gap-10 rounded-[32px] p-6 md:grid-cols-[1.1fr_0.9fr] md:p-10">
+          <div className="panel motion-card grid gap-10 rounded-[32px] p-6 md:grid-cols-[1.1fr_0.9fr] md:p-10">
             <div>
               <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Early access</p>
               <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] leading-[1.16] md:text-5xl">Get the workspace when it opens wider.</h2>
@@ -344,8 +345,12 @@ export default function HomePage() {
         </Reveal>
 
         <Reveal>
+          <FeedbackSection />
+        </Reveal>
+
+        <Reveal>
         <section className="mx-auto w-full max-w-6xl px-4 pb-20 md:px-8">
-          <div className="rounded-[28px] border border-[var(--line)] bg-[var(--surface)] px-6 py-6 md:px-8">
+          <div className="motion-card rounded-[28px] border border-[var(--line)] bg-[var(--surface)] px-6 py-6 md:px-8">
             <h2 className="text-2xl font-semibold tracking-[-0.03em]">Theme</h2>
             <p className="mt-2 max-w-xl text-sm leading-7 text-[var(--muted)]">
               System is the default. Light from 6:00 to 18:00, and dark from 18:00 to 6:00.

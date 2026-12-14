@@ -7,7 +7,10 @@ import { JobMatchCard } from "@/components/workspace/job-match-card";
 import { useStore } from "@/components/workspace/store";
 import { interpretAccountEdit } from "@/lib/account-edit";
 import { toSnapshot } from "@/lib/budget";
+import { useDeveloper } from "@/components/developer/developer-mode";
 import { FREE_DAILY_LIMIT, GUEST_DAILY_LIMIT, QUOTA_NOTE, type AiUsage } from "@/lib/ai-quota";
+import { DEVELOPER_HEADER, DEVELOPER_PHRASE, isDeveloperPhrase } from "@/lib/developer-phrase";
+import { isDeveloperMode } from "@/lib/developer-mode";
 import { salaryLabel } from "@/lib/career-profile";
 import { hkd } from "@/lib/format";
 import { isJobSearchAsk, neptuneContext, type ChatAttachment, type ChatTurn } from "@/lib/neptune";
@@ -18,6 +21,7 @@ type PendingFile = ChatAttachment & { id: string };
 
 export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intro?: string }) {
   const store = useStore();
+  const developer = useDeveloper();
   const limit = store.session ? FREE_DAILY_LIMIT : GUEST_DAILY_LIMIT;
   const [usage, setUsage] = useState<AiUsage>({ used: 0, limit, remaining: limit, limited: false });
   const [turns, setTurns] = useState<ChatTurn[]>(() => {
@@ -69,6 +73,16 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
   async function send() {
     const text = draft.trim();
     if ((!text && !files.length) || busy) return;
+    if (isDeveloperPhrase(text) && files.length === 0) {
+      developer.activate();
+      setDraft("");
+      setTurns((current) => [
+        ...current,
+        { role: "user", content: text },
+        { role: "assistant", content: "Developer mode is on for this tab." },
+      ]);
+      return;
+    }
     const content = [text, files.length ? `Attached: ${files.map((file) => file.name).join(", ")}` : ""]
       .filter(Boolean)
       .join("\n");
@@ -116,7 +130,10 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
     try {
       const response = await fetch("/api/neptune", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(isDeveloperMode() ? { [DEVELOPER_HEADER]: DEVELOPER_PHRASE } : {}),
+        },
         body: JSON.stringify({
           messages: history,
           attachments: sent.map(({ name, text: fileText, mediaType, dataBase64 }) => ({ name, text: fileText, mediaType, dataBase64 })),
@@ -125,12 +142,12 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
         }),
       });
       const payload = (await response.json()) as { reply?: string; error?: string; usage?: AiUsage; limited?: boolean };
-      if (payload.usage) setUsage(payload.usage);
+      if (payload.usage && !isDeveloperMode()) setUsage(payload.usage);
       const reply = payload.reply || (payload.limited ? QUOTA_NOTE : payload.error) || "Neptune could not answer just now.";
       setTurns((current) => [...current, { role: "assistant", content: reply }]);
       store.refineMemory(content, "chat");
     } catch {
-      if (usage.limited || usage.remaining <= 0) {
+      if (!isDeveloperMode() && (usage.limited || usage.remaining <= 0)) {
         const offer = negotiateLocally(negotiate);
         setTurns((current) => [
           ...current,
@@ -188,8 +205,8 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
           <div className="min-w-0">
             <p className="font-semibold tracking-[-0.03em]">Neptune</p>
             <p className="text-sm text-[var(--muted)]">Say what to change. It updates the account.</p>
-            <p className={`mt-1 text-[11px] font-medium ${usage.remaining === 0 ? "text-[var(--warn)]" : "text-[var(--faint)]"}`}>
-              {usage.remaining}/{usage.limit} AI messages left today
+            <p className={`mt-1 text-[11px] font-medium ${!developer.active && usage.remaining === 0 ? "text-[var(--warn)]" : "text-[var(--faint)]"}`}>
+              {developer.active ? "Developer mode · no daily limit" : `${usage.remaining}/${usage.limit} AI messages left today`}
             </p>
           </div>
           <button type="button" className="ml-auto rounded-full p-2 text-[var(--muted)]" aria-label="Close Neptune" title="Close Neptune" onClick={onClose}>

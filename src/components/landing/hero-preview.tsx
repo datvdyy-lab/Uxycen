@@ -81,7 +81,7 @@ export function HeroPreview({ studio = false }: { studio?: boolean }) {
   }
 
   return (
-    <div className={studio ? "panel rounded-[28px] p-5 md:p-7" : "panel rounded-[28px] p-5"}>
+    <div className={studio ? "panel motion-card rounded-[28px] p-5 md:p-7" : "panel motion-card rounded-[28px] p-5"}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">
           Negotiated co-planning
@@ -110,7 +110,7 @@ export function HeroPreview({ studio = false }: { studio?: boolean }) {
             key={item}
             type="button"
             onClick={() => run(item)}
-            className={`rounded-full border px-3 py-1.5 text-left text-xs leading-5 transition ${
+            className={`motion-press rounded-full border px-3 py-1.5 text-left text-xs leading-5 ${
               pitch === item
                 ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]"
                 : "border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]"

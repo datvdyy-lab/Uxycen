@@ -16,7 +16,7 @@ export function MemoryView() {
 
   return (
     <div className="grid gap-5">
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">Living summary</h2>

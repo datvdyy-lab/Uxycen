@@ -9,6 +9,7 @@ const LINKS = [
   { href: "#preview", label: "Live Preview" },
   { href: "#features", label: "Workspace" },
   { href: "#waitlist", label: "Waitlist" },
+  { href: "#feedback", label: "Feedback" },
 ];
 
 export function SiteFooter() {

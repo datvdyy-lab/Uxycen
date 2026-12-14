@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { DeveloperModeProvider } from "@/components/developer/developer-mode";
+import { LockdownGate } from "@/components/lockdown/lockdown-gate";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { themeBoot } from "@/components/theme/theme-script";
+import { lockdownBoot } from "@/lib/lockdown";
 import "./globals.css";
 
 const sans = Plus_Jakarta_Sans({
@@ -25,8 +28,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth" className={`${sans.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full">
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        <script dangerouslySetInnerHTML={{ __html: lockdownBoot }} />
         <div className="app-backdrop pointer-events-none fixed inset-0 -z-10" />
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <DeveloperModeProvider>
+            <LockdownGate>{children}</LockdownGate>
+          </DeveloperModeProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

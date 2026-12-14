@@ -139,7 +139,7 @@ export function CommandCenter() {
       <CareerOutlook />
       <NotificationsPanel />
 
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <h2 className="text-lg font-semibold tracking-tight">Vibe</h2>
         <p className="text-sm text-[var(--muted)]">These change the target, the pace, and the meal — immediately.</p>
         <div className="mt-4 grid gap-5 lg:grid-cols-3">
@@ -168,7 +168,7 @@ export function CommandCenter() {
         </div>
       </section>
 
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <h2 className="text-lg font-semibold tracking-tight">Pitch your plan / tweak today</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {QUICK_PITCHES.map((item) => (
@@ -247,7 +247,7 @@ export function CommandCenter() {
         {note ? <p className="mt-3 text-sm text-[var(--muted)]">{note}</p> : null}
       </section>
 
-      <section className="panel rounded-[28px] p-5">
+      <section className="panel motion-card rounded-[28px] p-5">
         <h2 className="text-lg font-semibold tracking-tight">Next 48 hours</h2>
         <ol className="mt-4 grid gap-3">
           {upcoming.map((item) => (
