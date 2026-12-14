@@ -1,5 +1,7 @@
 import { deriveBudget } from "@/lib/budget";
+import { demoCareerProfile } from "@/lib/career-profile";
 import { atLocal, dayKey, shiftDays, upcoming } from "@/lib/dates";
+import { calibrationFromSignals, composeNarrative } from "@/lib/memory-profile";
 import type { AppState, Expense, ExpenseCategory, Nutrition, TimelineItem } from "@/lib/types";
 
 function id() {
@@ -184,6 +186,27 @@ export function createSeed(): AppState {
     cycleDaysRemaining: 18,
     tomorrowCapDelta: 0,
     dailyCapOverride: null,
+    careerProfile: demoCareerProfile(),
+    memoryProfile: {
+      signalsCount: 8,
+      calibrationScore: calibrationFromSignals(8),
+      narrativeSummary: composeNarrative({
+        name: "Alex Chan",
+        location: "Hong Kong",
+        education: "The University of Hong Kong",
+        career: demoCareerProfile(),
+        memories: [
+          "Protect HK$3,000 of monthly savings before any discretionary spend.",
+          "Deep work belongs before 11:00. If energy is low after 20:00, push heavy portfolio tasks to the next morning.",
+          "On interview days, prefer a balanced meal near HK$55 close to the MTR.",
+          "A social dinner is fine when tomorrow's safe-to-spend absorbs the difference.",
+        ],
+      }),
+    },
+    jobMatches: [],
+    jobMatchesDegraded: false,
+    jobMatchesReady: false,
+    notifications: [],
     vibes: { chillGrind: 62, saveTreat: 40, grabPrep: 55 },
     expenses,
     negotiatedToday: false,

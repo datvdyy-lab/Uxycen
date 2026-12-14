@@ -7,11 +7,53 @@ import { useStore } from "@/components/workspace/store";
 import { MEMORY_CATEGORIES, type MemoryCategory } from "@/lib/types";
 
 export function MemoryView() {
-  const { state, impact, updateMemory, deleteMemory, addMemory } = useStore();
+  const { state, impact, updateMemory, deleteMemory, addMemory, updateSummary } = useStore();
   const [open, setOpen] = useState(false);
+  const [summary, setSummary] = useState<string | null>(null);
+  const draft = summary ?? state.memoryProfile.narrativeSummary;
+  const words = draft.trim() ? draft.trim().split(/\s+/).length : 0;
+  const score = state.memoryProfile.calibrationScore;
 
   return (
     <div className="grid gap-5">
+      <section className="panel rounded-[28px] p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">Living summary</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              About 200–250 words. Neptune rewrites it when you talk or lock a plan. You can edit it yourself.
+            </p>
+          </div>
+          <p className="text-sm font-medium">
+            <span className="num">{score}%</span> calibrated · <span className="num">{state.memoryProfile.signalsCount}</span> signals
+          </p>
+        </div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--line)]">
+          <div className="h-full rounded-full bg-[var(--accent)]" style={{ width: `${score}%` }} />
+        </div>
+        {draft.trim() ? null : (
+          <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
+            Neptune will write this as you chat, log spending, and lock plans. New accounts start near 15% calibrated.
+          </p>
+        )}
+        <textarea
+          className={`${fieldClass} mt-3 h-48 py-3 leading-6`}
+          aria-label="Living summary"
+          value={draft}
+          onChange={(event) => setSummary(event.target.value)}
+        />
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <GhostButton
+            onClick={() => {
+              updateSummary(draft.trim());
+              setSummary(null);
+            }}
+          >
+            Save summary
+          </GhostButton>
+          <p className="text-xs text-[var(--faint)]">{words} words</p>
+        </div>
+      </section>
       <div className="rounded-3xl border border-[var(--accent)] bg-[var(--accent-soft)] px-5 py-4">
         <p className="text-sm font-medium tracking-[-0.01em] text-[var(--accent)]">Live memory impact</p>
         <p className="mt-2 text-sm leading-6">{impact}</p>

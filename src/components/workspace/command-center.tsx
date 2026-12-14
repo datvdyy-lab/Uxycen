@@ -3,6 +3,8 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { SpendRing } from "@/components/spend-ring";
 import { Num } from "@/components/brand";
+import { CareerOutlook } from "@/components/workspace/career-outlook";
+import { NotificationsPanel } from "@/components/workspace/notifications-panel";
 import { Field, fieldClass, GhostButton, Modal, PrimaryButton } from "@/components/workspace/ui";
 import { useStore } from "@/components/workspace/store";
 import { toSnapshot } from "@/lib/budget";
@@ -134,6 +136,9 @@ export function CommandCenter() {
         </article>
       </section>
 
+      <CareerOutlook />
+      <NotificationsPanel />
+
       <section className="panel rounded-[28px] p-5">
         <h2 className="text-lg font-semibold tracking-tight">Vibe</h2>
         <p className="text-sm text-[var(--muted)]">These change the target, the pace, and the meal — immediately.</p>
@@ -220,6 +225,7 @@ export function CommandCenter() {
               <PrimaryButton
                 onClick={() => {
                   store.applyNegotiation(offer);
+                  store.refineMemory(offer.whatYouGet, "plan");
                   setOffer(null);
                   setPitch("");
                   setNote("Plan locked in. The memory bank has a new card.");

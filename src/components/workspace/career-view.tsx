@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { CareerOutlook, CareerProfileForm } from "@/components/workspace/career-outlook";
 import { Field, fieldClass, GhostButton, Modal, PrimaryButton } from "@/components/workspace/ui";
 import { useStore } from "@/components/workspace/store";
 import { formatWhen } from "@/lib/format";
@@ -23,6 +24,8 @@ export function CareerView() {
 
   return (
     <div className="grid gap-4">
+      <CareerProfileForm />
+      <CareerOutlook matchLimit={6} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">Career and deadline pipeline</h2>

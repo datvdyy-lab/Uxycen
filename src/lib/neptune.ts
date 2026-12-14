@@ -1,10 +1,11 @@
-import type { Persona } from "@/lib/types";
+import type { JobMatch, Persona } from "@/lib/types";
 
 export type ChatRole = "user" | "assistant";
 
 export type ChatTurn = {
   role: ChatRole;
   content: string;
+  jobs?: JobMatch[];
 };
 
 export type ChatAttachment = {
@@ -38,6 +39,12 @@ export function neptuneContext(input: {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+export function isJobSearchAsk(message: string) {
+  const text = message.trim();
+  if (!/\b(jobs?|roles?|listings?|openings?|job matches)\b/i.test(text)) return false;
+  return /\b(find|search|look|match|better|higher|upgrade|pay|salary|remote)\b/i.test(text);
 }
 
 export function localNeptuneReply(message: string, files: string[]) {

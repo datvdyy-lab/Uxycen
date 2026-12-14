@@ -3,21 +3,28 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { applyAccountEdit, type AccountEdit } from "@/lib/account-edit";
 import { deriveBudget, memoryImpact, mealBanner, pacingLabel } from "@/lib/budget";
+import { careerUnset, normalizeCareerProfile } from "@/lib/career-profile";
 import { dayKey } from "@/lib/dates";
 import { roundMoney } from "@/lib/format";
 import { careerFromDraft, type JobDraft } from "@/lib/job-parse";
+import { curatedListings, rankListings, scoreInputFromProfile } from "@/lib/jobs";
+import { calibrationFromSignals, composeNarrative, emptyMemoryProfile, normalizeMemoryProfile, refineMemoryLocally, similarRule, type RefineKind } from "@/lib/memory-profile";
 import { clearSignupPersona, completePersona, readSignupPersona } from "@/lib/profile";
-import { pullState, pushState, readSession, signOut, type SessionProfile } from "@/lib/remote-sync";
+import { pullState, pushState, readSession, signOut, upsertNotification, type SessionProfile } from "@/lib/remote-sync";
 import { createSeed } from "@/lib/seed";
 import type {
   AppState,
   CareerItem,
+  CareerProfile,
   CareerStage,
   Expense,
   ExpenseCategory,
+  JobMatch,
   MemoryCard,
   MemoryCategory,
+  NeptuneNotification,
   NegotiateResult,
+  NotificationPayload,
   Nutrition,
   Persona,
   SurveyAnswer,
@@ -49,6 +56,12 @@ type StoreValue = {
   addMemory: (card: Pick<MemoryCard, "category" | "rule">) => void;
   updateMemory: (id: string, patch: Partial<Pick<MemoryCard, "rule" | "active" | "pinned" | "category">>) => void;
   deleteMemory: (id: string) => void;
+  updateCareerProfile: (profile: CareerProfile) => void;
+  updateSummary: (summary: string) => void;
+  refineMemory: (signal: string, kind: RefineKind) => void;
+  setJobMatches: (jobs: JobMatch[], degraded: boolean) => void;
+  acceptNotification: (item: NeptuneNotification) => void;
+  patchNotification: (id: string, patch: { isRead?: boolean; actionPayload?: NotificationPayload }) => void;
   reset: () => void;
   updatePersona: (persona: Persona) => void;
   signOut: () => Promise<void>;
@@ -72,6 +85,18 @@ type Action =
   | { type: "patch-memory"; id: string; patch: Partial<Pick<MemoryCard, "rule" | "active" | "pinned" | "category">> }
   | { type: "delete-memory"; id: string }
   | { type: "persona"; persona: Persona }
+  | { type: "career-profile"; profile: CareerProfile }
+  | { type: "memory-summary"; summary: string }
+  | {
+      type: "memory-refined";
+      narrativeSummary: string;
+      calibrationScore: number;
+      signalsCount: number;
+      card: { category: MemoryCategory; rule: string; source: string } | null;
+    }
+  | { type: "notification-add"; item: NeptuneNotification }
+  | { type: "notification-patch"; id: string; isRead?: boolean; actionPayload?: NotificationPayload }
+  | { type: "matches"; jobs: JobMatch[]; degraded: boolean }
   | { type: "reset" };
 
 function loadState() {
@@ -82,11 +107,7 @@ function loadState() {
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed.version === 1 && Array.isArray(parsed.expenses) && Array.isArray(parsed.timeline)) {
-        state = {
-          ...parsed,
-          persona: completePersona(parsed.persona, seed.persona),
-          dailyCapOverride: typeof parsed.dailyCapOverride === "number" ? parsed.dailyCapOverride : null,
-        };
+        state = hydrateState(parsed, seed);
       }
     }
   } catch {
@@ -101,6 +122,51 @@ function loadState() {
     ...state,
     persona,
     memories: answers.length ? [onboardingMemory(answers), ...state.memories] : state.memories,
+  };
+}
+
+function hydrateState(parsed: AppState, seed: AppState): AppState {
+  return {
+    ...seed,
+    ...parsed,
+    persona: completePersona(parsed.persona, seed.persona),
+    dailyCapOverride: typeof parsed.dailyCapOverride === "number" ? parsed.dailyCapOverride : null,
+    careerProfile: parsed.careerProfile ? normalizeCareerProfile(parsed.careerProfile, seed.careerProfile) : seed.careerProfile,
+    memoryProfile: parsed.memoryProfile ? normalizeMemoryProfile(parsed.memoryProfile) : emptyMemoryProfile(),
+    jobMatches: Array.isArray(parsed.jobMatches) ? parsed.jobMatches : [],
+    jobMatchesDegraded: Boolean(parsed.jobMatchesDegraded),
+    jobMatchesReady: Array.isArray(parsed.jobMatches) && parsed.jobMatches.length > 0,
+    notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+    expenses: Array.isArray(parsed.expenses) ? parsed.expenses : seed.expenses,
+    timeline: Array.isArray(parsed.timeline) ? parsed.timeline : seed.timeline,
+    career: Array.isArray(parsed.career) ? parsed.career : seed.career,
+    memories: Array.isArray(parsed.memories) ? parsed.memories : seed.memories,
+  };
+}
+
+function narrativeInput(state: AppState, signal?: string) {
+  return {
+    name: state.persona.displayName,
+    location: state.persona.location || state.persona.city,
+    education: state.persona.education,
+    career: state.careerProfile,
+    memories: state.memories.filter((card) => card.active).map((card) => card.rule),
+    signal,
+  };
+}
+
+function bumpSignals(state: AppState): AppState {
+  const signalsCount = state.memoryProfile.signalsCount + 1;
+  const narrativeSummary =
+    state.memoryProfile.narrativeSummary.trim() ||
+    composeNarrative(narrativeInput(state));
+  return {
+    ...state,
+    memoryProfile: {
+      narrativeSummary,
+      signalsCount,
+      calibrationScore: calibrationFromSignals(signalsCount),
+    },
   };
 }
 
@@ -134,7 +200,7 @@ function reducer(state: AppState, action: Action): AppState {
       return action.type === "reset" ? createSeed() : action.state;
     case "log": {
       const today = dayKey();
-      return {
+      return bumpSignals({
         ...state,
         expenses: [
           ...state.expenses,
@@ -146,7 +212,7 @@ function reducer(state: AppState, action: Action): AppState {
             createdAt: new Date().toISOString(),
           },
         ],
-      };
+      });
     }
     case "delete-expense":
       return { ...state, expenses: state.expenses.filter((expense) => expense.id !== action.id) };
@@ -221,6 +287,58 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         persona: action.persona,
       };
+    case "career-profile":
+      return bumpSignals({ ...state, careerProfile: normalizeCareerProfile(action.profile, state.careerProfile) });
+    case "memory-summary":
+      return {
+        ...state,
+        memoryProfile: { ...state.memoryProfile, narrativeSummary: action.summary },
+      };
+    case "memory-refined": {
+      if (action.signalsCount < state.memoryProfile.signalsCount) return state;
+      const card = action.card;
+      const memories =
+        card && !similarRule(state.memories.map((item) => item.rule), card.rule)
+          ? [
+              {
+                id: crypto.randomUUID(),
+                category: card.category,
+                rule: card.rule,
+                source: card.source,
+                active: true,
+                pinned: false,
+              },
+              ...state.memories,
+            ]
+          : state.memories;
+      return {
+        ...state,
+        memories,
+        memoryProfile: {
+          narrativeSummary: action.narrativeSummary,
+          calibrationScore: action.calibrationScore,
+          signalsCount: action.signalsCount,
+        },
+      };
+    }
+    case "notification-add":
+      if (state.notifications.some((item) => item.id === action.item.id)) return state;
+      return { ...state, notifications: [action.item, ...state.notifications] };
+    case "notification-patch":
+      return {
+        ...state,
+        notifications: state.notifications.map((item) =>
+          item.id === action.id
+            ? {
+                ...item,
+                isRead: action.isRead ?? item.isRead,
+                actionPayload: action.actionPayload ?? item.actionPayload,
+              }
+            : item,
+        ),
+      };
+    case "matches":
+      return { ...state, jobMatches: action.jobs, jobMatchesDegraded: action.degraded, jobMatchesReady: true };
     default:
       return state;
   }
@@ -313,6 +431,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [sync, setSync] = useState<SyncState>("device");
   const hydrated = useRef(false);
   const skipPush = useRef(true);
+  const latest = useRef(state);
+  const sessionRef = useRef(session);
+  useEffect(() => {
+    latest.current = state;
+    sessionRef.current = session;
+  });
+  const careerKey = JSON.stringify(state.careerProfile);
+  const memoryKey = state.memories
+    .filter((card) => card.active)
+    .map((card) => card.rule)
+    .join("\n")
+    .slice(0, 800);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -335,8 +465,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const remote = await pullState(profile.id);
       if (cancelled) return;
       if (remote) {
-        skipPush.current = true;
-        dispatch({ type: "replace", state: remote });
+        const local = loadState();
+        let merged = remote;
+        let keepLocal = false;
+        if (!remote.memoryProfile.narrativeSummary && local.memoryProfile.narrativeSummary) {
+          merged = { ...merged, memoryProfile: local.memoryProfile };
+          keepLocal = true;
+        }
+        if (careerUnset(remote.careerProfile) && !careerUnset(local.careerProfile)) {
+          merged = { ...merged, careerProfile: local.careerProfile };
+          keepLocal = true;
+        }
+        const remoteIds = new Set(remote.notifications.map((item) => item.id));
+        const localOnly = local.notifications.filter((item) => !remoteIds.has(item.id));
+        merged = { ...merged, notifications: [...localOnly, ...remote.notifications] };
+        for (const item of localOnly) void upsertNotification(profile.id, item);
+        skipPush.current = !keepLocal;
+        dispatch({ type: "replace", state: merged });
         setSync("synced");
       } else {
         const pushed = await pushState(profile.id, loadState());
@@ -363,6 +508,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(handle);
   }, [state, session]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const current = latest.current;
+      const memories = current.memories.filter((card) => card.active).map((card) => card.rule);
+      const score = scoreInputFromProfile(current.careerProfile, memories);
+      void (async () => {
+        try {
+          const response = await fetch("/api/jobs/search", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({ profile: current.careerProfile, memories }),
+          });
+          const payload = (await response.json()) as { jobs?: JobMatch[]; degraded?: boolean };
+          if (cancelled) return;
+          if (response.ok && Array.isArray(payload.jobs) && payload.jobs.length) {
+            dispatch({ type: "matches", jobs: payload.jobs, degraded: Boolean(payload.degraded) });
+            return;
+          }
+        } catch {
+          // Curated matches still let the panel render.
+        }
+        if (!cancelled) {
+          dispatch({
+            type: "matches",
+            jobs: rankListings(curatedListings(), score).slice(0, 6),
+            degraded: true,
+          });
+        }
+      })();
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [careerKey, memoryKey]);
+
   const budget = useMemo(() => deriveBudget(state), [state]);
   const value: StoreValue = {
     state,
@@ -385,6 +568,66 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     addMemory: (card) => dispatch({ type: "memory", card }),
     updateMemory: (id, patch) => dispatch({ type: "patch-memory", id, patch }),
     deleteMemory: (id) => dispatch({ type: "delete-memory", id }),
+    updateCareerProfile: (profile) => dispatch({ type: "career-profile", profile }),
+    updateSummary: (summary) => dispatch({ type: "memory-summary", summary }),
+    refineMemory: (signal, kind) => {
+      const current = latest.current;
+      const local = refineMemoryLocally({
+        ...narrativeInput(current, signal),
+        signalsCount: current.memoryProfile.signalsCount,
+        kind,
+      });
+      dispatch({ type: "memory-refined", ...local });
+      void fetch("/api/memory/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: current.persona.displayName,
+          location: current.persona.location || current.persona.city,
+          education: current.persona.education,
+          career: current.careerProfile,
+          memories: current.memories.filter((card) => card.active).map((card) => card.rule),
+          signal,
+          signalsCount: current.memoryProfile.signalsCount,
+          kind,
+        }),
+      })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const body = (await response.json()) as {
+            narrativeSummary?: string;
+            calibrationScore?: number;
+            signalsCount?: number;
+            card?: { category: MemoryCategory; rule: string; source: string } | null;
+          };
+          if (typeof body.narrativeSummary !== "string" || typeof body.signalsCount !== "number") return;
+          dispatch({
+            type: "memory-refined",
+            narrativeSummary: body.narrativeSummary,
+            calibrationScore: Number(body.calibrationScore),
+            signalsCount: body.signalsCount,
+            card: body.card ?? null,
+          });
+        })
+        .catch(() => undefined);
+    },
+    setJobMatches: (jobs, degraded) => dispatch({ type: "matches", jobs, degraded }),
+    acceptNotification: (item) => {
+      dispatch({ type: "notification-add", item });
+      const userId = sessionRef.current?.id;
+      if (userId) void upsertNotification(userId, item);
+    },
+    patchNotification: (id, patch) => {
+      dispatch({ type: "notification-patch", id, ...patch });
+      const userId = sessionRef.current?.id;
+      const current = latest.current.notifications.find((item) => item.id === id);
+      if (!userId || !current) return;
+      void upsertNotification(userId, {
+        ...current,
+        isRead: patch.isRead ?? current.isRead,
+        actionPayload: patch.actionPayload ?? current.actionPayload,
+      });
+    },
     reset: () => dispatch({ type: "reset" }),
     updatePersona: (persona) => dispatch({ type: "persona", persona }),
     signOut: async () => {

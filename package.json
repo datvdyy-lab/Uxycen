@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "tsc --noEmit && eslint . && vite build",
+    "build": "vinext typegen && tsc --noEmit && eslint . && vite build",
     "start": "vite preview",
     "lint": "eslint .",
     "dev:vinext": "vite dev --port 3000",
