@@ -183,3 +183,98 @@ alter table public.profiles add column if not exists nationality text;
 alter table public.profiles add column if not exists location text;
 alter table public.profiles add column if not exists survey jsonb;
 alter table public.profiles add column if not exists survey_skipped boolean not null default false;
+
+-- Neptune upgrade. Safe to paste into the Supabase SQL editor on its own.
+
+create table if not exists public.ai_usage_daily (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  usage_date date not null,
+  count integer not null default 0 check (count >= 0),
+  primary key (user_id, usage_date)
+);
+
+create table if not exists public.user_memory_profile (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  narrative_summary text not null default '',
+  calibration_score integer not null default 15 check (calibration_score between 0 and 100),
+  signals_count integer not null default 0 check (signals_count >= 0),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.neptune_notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  type text not null check (type in ('job_match', 'question', 'reminder')),
+  title text not null,
+  body text not null,
+  action_payload jsonb not null default '{}'::jsonb,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles add column if not exists employment_status text;
+alter table public.profiles add column if not exists current_job_title text;
+alter table public.profiles add column if not exists current_salary numeric;
+alter table public.profiles add column if not exists current_salary_period text;
+alter table public.profiles add column if not exists target_salary numeric;
+alter table public.profiles add column if not exists target_salary_period text;
+alter table public.profiles add column if not exists role_keywords text;
+alter table public.profiles add column if not exists work_mode text;
+
+create index if not exists ai_usage_daily_user_idx on public.ai_usage_daily (user_id, usage_date);
+create index if not exists neptune_notifications_user_idx on public.neptune_notifications (user_id, created_at);
+
+alter table public.ai_usage_daily enable row level security;
+alter table public.user_memory_profile enable row level security;
+alter table public.neptune_notifications enable row level security;
+
+drop policy if exists "ai usage select own" on public.ai_usage_daily;
+create policy "ai usage select own" on public.ai_usage_daily
+  for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "ai usage insert own" on public.ai_usage_daily;
+create policy "ai usage insert own" on public.ai_usage_daily
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "ai usage update own" on public.ai_usage_daily;
+create policy "ai usage update own" on public.ai_usage_daily
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "memory profile select own" on public.user_memory_profile;
+create policy "memory profile select own" on public.user_memory_profile
+  for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "memory profile insert own" on public.user_memory_profile;
+create policy "memory profile insert own" on public.user_memory_profile
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "memory profile update own" on public.user_memory_profile;
+create policy "memory profile update own" on public.user_memory_profile
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "notifications select own" on public.neptune_notifications;
+create policy "notifications select own" on public.neptune_notifications
+  for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "notifications insert own" on public.neptune_notifications;
+create policy "notifications insert own" on public.neptune_notifications
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "notifications update own" on public.neptune_notifications;
+create policy "notifications update own" on public.neptune_notifications
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1))
+  )
+  on conflict (id) do nothing;
+  insert into public.user_memory_profile (user_id, narrative_summary, calibration_score, signals_count)
+  values (new.id, '', 15, 0)
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;

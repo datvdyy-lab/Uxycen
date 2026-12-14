@@ -1,4 +1,8 @@
+import { consumeAiUsage, jsonWithUsage } from "@/lib/ai-usage";
+import { QUOTA_NOTE } from "@/lib/ai-quota";
 import { localNeptuneReply, type ChatAttachment, type ChatTurn } from "@/lib/neptune";
+import { negotiateLocally } from "@/lib/uxycen-engine";
+import type { NegotiateInput } from "@/lib/types";
 
 const WORKERS_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
@@ -6,6 +10,7 @@ type ChatBody = {
   messages?: ChatTurn[];
   attachments?: ChatAttachment[];
   context?: string;
+  negotiate?: unknown;
 };
 
 export async function POST(request: Request) {
@@ -21,15 +26,36 @@ export async function POST(request: Request) {
   const context = typeof body.context === "string" ? body.context.slice(0, 6000) : "";
   const latest = messages[messages.length - 1]?.content ?? "";
   const names = attachments.map((file) => file.name).filter(Boolean);
+  const quota = await consumeAiUsage(request);
+  if (quota.usage.limited) {
+    const negotiate = negotiateFrom(body.negotiate);
+    const offer = negotiate ? negotiateLocally(negotiate) : null;
+    const reply = offer
+      ? `${offer.whatYouGet} ${offer.howRebalances} ${QUOTA_NOTE}`
+      : `${localNeptuneReply(latest, names)} ${QUOTA_NOTE}`;
+    return jsonWithUsage({ reply, engine: "Smart Engine", limited: true, usage: quota.usage }, quota.setCookie);
+  }
 
   const gemini = await tryGemini(messages, attachments, context);
-  if (gemini) return Response.json({ reply: gemini, engine: "Gemini" });
+  if (gemini) return jsonWithUsage({ reply: gemini, engine: "Gemini", limited: false, usage: quota.usage }, quota.setCookie);
   const workers = await tryWorkers(messages, attachments, context);
-  if (workers) return Response.json({ reply: workers, engine: "Workers AI" });
-  return Response.json({
-    reply: localNeptuneReply(latest, names),
-    engine: "Smart Engine",
-  });
+  if (workers) return jsonWithUsage({ reply: workers, engine: "Workers AI", limited: false, usage: quota.usage }, quota.setCookie);
+  return jsonWithUsage(
+    {
+      reply: localNeptuneReply(latest, names),
+      engine: "Smart Engine",
+      limited: false,
+      usage: quota.usage,
+    },
+    quota.setCookie,
+  );
+}
+
+function negotiateFrom(value: unknown): NegotiateInput | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as NegotiateInput;
+  if (typeof record.pitch !== "string" || !record.budget) return null;
+  return record;
 }
 
 function isTurn(value: unknown): value is ChatTurn {

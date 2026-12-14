@@ -23,6 +23,18 @@ export type SurveyAnswer = {
 
 export type JobStatus = "No Job" | "Custom";
 
+export type EmploymentStatus = "Final-Year Student / Job Seeker" | "Currently Employed";
+
+export type SalaryPeriod = "month" | "year";
+
+export type WorkMode = "Hong Kong" | "Hybrid" | "Remote";
+
+export type JobUpgrade = "compensation" | "role fit" | "remote flexibility";
+
+export type JobSource = "remotive" | "arbeitnow" | "curated";
+
+export type NotificationType = "job_match" | "question" | "reminder";
+
 export type Persona = {
   displayName: string;
   stage: string;
@@ -96,6 +108,64 @@ export type DayMeta = {
   negotiated: boolean;
 };
 
+export type CareerProfile = {
+  employmentStatus: EmploymentStatus;
+  currentJobTitle: string;
+  currentSalary: number;
+  currentSalaryPeriod: SalaryPeriod;
+  targetSalary: number;
+  targetSalaryPeriod: SalaryPeriod;
+  roleKeywords: string;
+  workMode: WorkMode;
+};
+
+export type MemoryProfile = {
+  narrativeSummary: string;
+  calibrationScore: number;
+  signalsCount: number;
+};
+
+export type JobMatch = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  url: string;
+  salaryLabel: string | null;
+  salaryMonthly: number | null;
+  workMode: WorkMode;
+  score: number;
+  upgrade: JobUpgrade;
+  why: string;
+  source: JobSource;
+};
+
+export type NotificationPayload = {
+  url?: string;
+  company?: string;
+  role?: string;
+  location?: string;
+  salaryLabel?: string | null;
+  why?: string;
+  upgrade?: JobUpgrade;
+  workMode?: WorkMode;
+  prompt?: string;
+  kind?: "budget" | "schedule";
+  done?: boolean;
+  dismissed?: boolean;
+  key?: string;
+};
+
+export type NeptuneNotification = {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  actionPayload: NotificationPayload;
+  isRead: boolean;
+  createdAt: string;
+};
+
 export type AppState = {
   version: 1;
   persona: Persona;
@@ -109,10 +179,16 @@ export type AppState = {
   vibes: Vibes;
   expenses: Expense[];
   career: CareerItem[];
+  careerProfile: CareerProfile;
   memories: MemoryCard[];
+  memoryProfile: MemoryProfile;
   timeline: TimelineItem[];
   dayMeta: Record<string, DayMeta>;
   negotiatedToday: boolean;
+  jobMatches: JobMatch[];
+  jobMatchesDegraded: boolean;
+  jobMatchesReady: boolean;
+  notifications: NeptuneNotification[];
 };
 
 export type BudgetSnapshot = {
@@ -207,6 +283,15 @@ export const WAITLIST_STAGES = [
   "Fresh Grad / Job Hunting",
   "Early Career / First Job",
 ] as const;
+
+export const EMPLOYMENT_STATUSES: EmploymentStatus[] = [
+  "Final-Year Student / Job Seeker",
+  "Currently Employed",
+];
+
+export const WORK_MODES: WorkMode[] = ["Hong Kong", "Hybrid", "Remote"];
+
+export const SALARY_PERIODS: SalaryPeriod[] = ["month", "year"];
 
 export const QUICK_PITCHES = [
   "I want to grab sushi with friends tonight (~HK$180) and skip interview prep tonight.",

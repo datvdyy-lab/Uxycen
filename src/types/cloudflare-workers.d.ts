@@ -1,3 +1,8 @@
+declare module "virtual:vinext-worker-entry" {
+  const worker: unknown;
+  export default worker;
+}
+
 declare module "cloudflare:workers" {
   export const env: {
     AI?: {

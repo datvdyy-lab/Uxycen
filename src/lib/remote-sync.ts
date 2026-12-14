@@ -1,6 +1,8 @@
+import { defaultCareerProfile, normalizeCareerProfile } from "@/lib/career-profile";
+import { normalizeMemoryProfile } from "@/lib/memory-profile";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { completePersona } from "@/lib/profile";
-import type { AppState, CareerItem, Expense, MemoryCard, Persona, ThemeMode } from "@/lib/types";
+import type { AppState, CareerItem, Expense, MemoryCard, NeptuneNotification, Persona, ThemeMode } from "@/lib/types";
 
 export type SessionProfile = {
   id: string;
@@ -96,7 +98,7 @@ function stringField(value: unknown) {
 export async function pullState(userId: string): Promise<AppState | null> {
   const supabase = supabaseBrowser();
   if (!supabase) return null;
-  const [planner, career, transactions, memories, profile] = await Promise.all([
+  const [planner, career, transactions, memories, profile, careerCols, memoryProfile, notifications] = await Promise.all([
     supabase.from("planner_state").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("career_items").select("*").eq("user_id", userId),
     supabase.from("transactions").select("*").eq("user_id", userId),
@@ -106,6 +108,13 @@ export async function pullState(userId: string): Promise<AppState | null> {
       .select("display_name, stage, city, birth_date, career, education, nationality, location, survey, survey_skipped")
       .eq("id", userId)
       .maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("employment_status, current_job_title, current_salary, current_salary_period, target_salary, target_salary_period, role_keywords, work_mode")
+      .eq("id", userId)
+      .maybeSingle(),
+    supabase.from("user_memory_profile").select("*").eq("user_id", userId).maybeSingle(),
+    supabase.from("neptune_notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(40),
   ]);
   if (
     unavailable(planner.error) ||
@@ -148,6 +157,29 @@ export async function pullState(userId: string): Promise<AppState | null> {
     pinned: Boolean(item.pinned),
   }));
 
+  const careerProfile = careerCols.error
+    ? defaultCareerProfile()
+    : normalizeCareerProfile({
+        employmentStatus: careerCols.data?.employment_status,
+        currentJobTitle: careerCols.data?.current_job_title ?? "",
+        currentSalary: careerCols.data?.current_salary ?? 0,
+        currentSalaryPeriod: careerCols.data?.current_salary_period,
+        targetSalary: careerCols.data?.target_salary ?? 0,
+        targetSalaryPeriod: careerCols.data?.target_salary_period,
+        roleKeywords: careerCols.data?.role_keywords ?? "",
+        workMode: careerCols.data?.work_mode,
+      });
+  const memory = memoryProfile.error || !memoryProfile.data
+    ? normalizeMemoryProfile(null)
+    : normalizeMemoryProfile({
+        narrativeSummary: memoryProfile.data.narrative_summary,
+        calibrationScore: memoryProfile.data.calibration_score,
+        signalsCount: memoryProfile.data.signals_count,
+      });
+  const notes: NeptuneNotification[] = notifications.error
+    ? []
+    : (notifications.data ?? []).map((item) => notificationFrom(item));
+
   return {
     version: 1,
     persona: personaFromProfile(profile.data),
@@ -160,10 +192,46 @@ export async function pullState(userId: string): Promise<AppState | null> {
     vibes: row.vibes,
     expenses,
     career: careerItems,
+    careerProfile,
     memories: memoryCards,
+    memoryProfile: memory,
     timeline: Array.isArray(row.timeline) ? row.timeline : [],
     negotiatedToday: Boolean(row.negotiated_today),
+    jobMatches: [],
+    jobMatchesDegraded: false,
+    jobMatchesReady: false,
+    notifications: notes,
   };
+}
+
+function notificationFrom(item: Record<string, unknown>): NeptuneNotification {
+  const type = item.type === "job_match" || item.type === "question" || item.type === "reminder" ? item.type : "reminder";
+  const payload = item.action_payload && typeof item.action_payload === "object" ? (item.action_payload as NeptuneNotification["actionPayload"]) : {};
+  return {
+    id: String(item.id),
+    type,
+    title: String(item.title ?? ""),
+    body: String(item.body ?? ""),
+    actionPayload: payload,
+    isRead: Boolean(item.is_read),
+    createdAt: String(item.created_at ?? new Date().toISOString()),
+  };
+}
+
+export async function upsertNotification(userId: string, item: NeptuneNotification) {
+  const supabase = supabaseBrowser();
+  if (!supabase) return false;
+  const saved = await supabase.from("neptune_notifications").upsert({
+    id: item.id,
+    user_id: userId,
+    type: item.type,
+    title: item.title,
+    body: item.body,
+    action_payload: item.actionPayload,
+    is_read: item.isRead,
+    created_at: item.createdAt,
+  });
+  return !saved.error;
 }
 
 const CAP_KEY = "__dailyCapOverride";
@@ -224,6 +292,14 @@ export async function pushState(userId: string, state: AppState) {
     job_status: state.persona.jobStatus,
     company: state.persona.company,
     job_title: state.persona.jobTitle,
+    employment_status: state.careerProfile.employmentStatus,
+    current_job_title: state.careerProfile.currentJobTitle,
+    current_salary: state.careerProfile.currentSalary,
+    current_salary_period: state.careerProfile.currentSalaryPeriod,
+    target_salary: state.careerProfile.targetSalary,
+    target_salary_period: state.careerProfile.targetSalaryPeriod,
+    role_keywords: state.careerProfile.roleKeywords,
+    work_mode: state.careerProfile.workMode,
   }).eq("id", userId);
   if (profileUpdate.error) {
     const retry = await supabase.from("profiles").update(profileBase).eq("id", userId);
@@ -274,6 +350,14 @@ export async function pushState(userId: string, state: AppState) {
     replaceOwned(userId, "transactions", expenseRows),
     replaceOwned(userId, "memory_cards", memoryRows),
   ]);
+  await supabase.from("user_memory_profile").upsert({
+    user_id: userId,
+    narrative_summary: state.memoryProfile.narrativeSummary,
+    calibration_score: state.memoryProfile.calibrationScore,
+    signals_count: state.memoryProfile.signalsCount,
+    updated_at: now,
+  });
+  await Promise.all(state.notifications.map((item) => upsertNotification(userId, item)));
   return { ok: replaced.every(Boolean) };
 }
 

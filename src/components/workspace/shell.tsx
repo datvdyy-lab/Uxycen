@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Brain, Briefcase, LayoutDashboard, LogIn, LogOut, RotateCcw, Settings, Wallet } from "lucide-react";
 import { Logo, NeptuneMark, Num } from "@/components/brand";
@@ -40,6 +40,7 @@ function WorkspaceFrame() {
   const [view, setView] = useState<View>(readView);
   const [confirmReset, setConfirmReset] = useState(false);
   const [neptuneOpen, setNeptuneOpen] = useState(false);
+  const [neptuneIntro, setNeptuneIntro] = useState("");
   const store = useStore();
   const clock = useSyncExternalStore(
     (callback) => {
@@ -52,6 +53,16 @@ function WorkspaceFrame() {
   const persona = store.session
     ? `${store.session.name} · ${store.session.stage || store.state.persona.stage} · ${store.session.city || store.state.persona.city}`
     : `${store.state.persona.displayName} · ${store.state.persona.stage} · ${store.state.persona.city}`;
+
+  useEffect(() => {
+    function onOpen(event: Event) {
+      const detail = (event as CustomEvent<{ intro?: string }>).detail;
+      setNeptuneIntro(detail?.intro ?? "");
+      setNeptuneOpen(true);
+    }
+    window.addEventListener("uxycen-open-neptune", onOpen);
+    return () => window.removeEventListener("uxycen-open-neptune", onOpen);
+  }, []);
 
   function open(next: View) {
     setView(next);
@@ -149,7 +160,16 @@ function WorkspaceFrame() {
           {view === "settings" ? <SettingsView /> : null}
         </div>
       </div>
-      {neptuneOpen ? <NeptuneChat onClose={() => setNeptuneOpen(false)} /> : null}
+      {neptuneOpen ? (
+        <NeptuneChat
+          key={neptuneIntro || "neptune"}
+          intro={neptuneIntro}
+          onClose={() => {
+            setNeptuneOpen(false);
+            setNeptuneIntro("");
+          }}
+        />
+      ) : null}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[var(--line)] bg-[var(--header)] backdrop-blur-xl md:hidden" aria-label="Workspace">
         {NAV.map((item) => (
           <NavButton key={item.id} item={item} active={view === item.id} onClick={() => open(item.id)} stacked />
