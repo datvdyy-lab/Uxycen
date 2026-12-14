@@ -115,7 +115,7 @@ export function WalletView() {
 
 function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <article className="panel rounded-[24px] p-5">
+    <article className="panel motion-card rounded-[24px] p-5">
       <p className="text-sm text-[var(--muted)]">{label}</p>
       <p className="mt-2 text-2xl font-semibold tracking-tight">
         <Num>{value}</Num>

@@ -18,7 +18,7 @@ export function CareerOutlook({ showMatches = true, matchLimit = 3 }: { showMatc
   }));
 
   return (
-    <section className="panel rounded-[28px] p-5">
+    <section className="panel motion-card rounded-[28px] p-5">
       <h2 className="text-lg font-semibold tracking-tight">Career snapshot</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">{profile.employmentStatus}</p>
       <dl className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -113,7 +113,7 @@ export function CareerProfileForm() {
   }
 
   return (
-    <section className="panel rounded-[28px] p-5">
+    <section className="panel motion-card rounded-[28px] p-5">
       <h2 className="text-lg font-semibold tracking-tight">Employment and salary</h2>
       <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
         Neptune uses this when it looks for a better-paying job. Title is optional while you are still studying or searching.

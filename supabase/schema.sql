@@ -278,3 +278,63 @@ begin
   return new;
 end;
 $$;
+
+-- Feedback and site lockdown. Safe to paste into the Supabase SQL editor on its own.
+
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  message text not null check (char_length(message) > 0 and char_length(message) <= 2000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists feedback_created_idx on public.feedback (created_at desc);
+
+alter table public.feedback enable row level security;
+
+drop policy if exists "feedback anonymous insert" on public.feedback;
+create policy "feedback anonymous insert"
+  on public.feedback
+  for insert
+  to anon, authenticated
+  with check (char_length(message) > 0 and char_length(message) <= 2000);
+
+drop policy if exists "feedback public read" on public.feedback;
+create policy "feedback public read"
+  on public.feedback
+  for select
+  to anon, authenticated
+  using (true);
+
+create table if not exists public.site_lockdown (
+  id text primary key,
+  ends_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+insert into public.site_lockdown (id, ends_at)
+values ('site', null)
+on conflict (id) do nothing;
+
+alter table public.site_lockdown enable row level security;
+
+drop policy if exists "lockdown public read" on public.site_lockdown;
+create policy "lockdown public read"
+  on public.site_lockdown
+  for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "lockdown public insert" on public.site_lockdown;
+create policy "lockdown public insert"
+  on public.site_lockdown
+  for insert
+  to anon, authenticated
+  with check (id = 'site');
+
+drop policy if exists "lockdown public update" on public.site_lockdown;
+create policy "lockdown public update"
+  on public.site_lockdown
+  for update
+  to anon, authenticated
+  using (id = 'site')
+  with check (id = 'site');

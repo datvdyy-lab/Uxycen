@@ -35,7 +35,7 @@ export function SettingsView() {
 
   return (
     <div className="grid gap-6">
-      <section className="panel rounded-[28px] p-6">
+      <section className="panel motion-card rounded-[28px] p-6">
         <h2 className="text-2xl font-semibold">Your details</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
           Neptune uses this when you talk. You can change any of it later. Nothing here is locked.
@@ -99,7 +99,7 @@ export function SettingsView() {
         )}
       </section>
 
-      <section className="panel rounded-[28px] p-6">
+      <section className="panel motion-card rounded-[28px] p-6">
         <h2 className="text-2xl font-semibold">Theme</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">
           System is the default. Light from 6:00 to 18:00, dark from 18:00 to 6:00. It checks again every minute.

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand";
+import { useDeveloper } from "@/components/developer/developer-mode";
 
 const LINKS = [
   { href: "#problems", label: "Problems" },
@@ -12,10 +13,12 @@ const LINKS = [
   { href: "#neptune", label: "Neptune" },
   { href: "#preview", label: "Live Preview" },
   { href: "#waitlist", label: "Waitlist" },
+  { href: "#feedback", label: "Feedback" },
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const developer = useDeveloper();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--header)] backdrop-blur-xl">
@@ -31,6 +34,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
+          {developer.active ? (
+            <Link href="/developer" className="link-draw whitespace-nowrap text-sm font-semibold text-[var(--accent)]">
+              Developer settings
+            </Link>
+          ) : null}
           <Link href="/auth" className="link-draw whitespace-nowrap text-sm font-medium text-[var(--muted)] hover:text-[var(--ink)]">
             Sign In
           </Link>
@@ -55,18 +63,23 @@ export function SiteHeader() {
         <div className="space-y-4 border-t border-[var(--line)] px-4 py-4 md:hidden">
           <nav className="grid gap-3 text-sm" aria-label="Page sections">
             {LINKS.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="text-[var(--ink)]">
+              <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="link-draw text-[var(--ink)]">
                 {link.label}
               </a>
             ))}
+            {developer.active ? (
+              <Link href="/developer" onClick={() => setOpen(false)} className="link-draw font-semibold text-[var(--accent)]">
+                Developer settings
+              </Link>
+            ) : null}
           </nav>
           <div className="flex gap-3">
-            <Link href="/auth" className="rounded-full border border-[var(--line)] px-4 py-2 text-sm font-medium">
+            <Link href="/auth" className="motion-press rounded-full border border-[var(--line)] px-4 py-2 text-sm font-medium">
               Sign In
             </Link>
             <Link
               href="/app"
-              className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)]"
+              className="motion-press rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)]"
             >
               Launch Workspace
             </Link>

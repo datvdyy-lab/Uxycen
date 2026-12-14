@@ -22,7 +22,7 @@ export function JobMatchCard({
   onSave: () => void;
 }) {
   return (
-    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] p-3">
+    <article className="motion-card rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold leading-5">{job.title}</p>

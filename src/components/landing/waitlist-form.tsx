@@ -88,7 +88,7 @@ export function WaitlistForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60"
+        className="motion-press h-12 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60"
       >
         {pending ? "Joining…" : "Join the waitlist"}
       </button>

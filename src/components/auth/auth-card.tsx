@@ -180,7 +180,7 @@ export function AuthCard() {
               </Label>
               <PasswordField value={password} onChange={setPassword} showForgot />
               {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
-              <button type="submit" disabled={pending} className="mt-1 h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
+              <button type="submit" disabled={pending} className="motion-press mt-1 h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
                 {pending ? "Please wait…" : "Sign in"}
               </button>
             </form>
@@ -230,7 +230,7 @@ export function AuthCard() {
               </Label>
               <PasswordField value={password} onChange={setPassword} />
               {error ? <p className="text-sm text-[var(--danger)] sm:col-span-2">{error}</p> : null}
-              <button type="submit" className="h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] sm:col-span-2">
+              <button type="submit" className="motion-press h-11 rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-ink)] sm:col-span-2">
                 Continue to survey
               </button>
             </form>
@@ -265,14 +265,14 @@ export function AuthCard() {
               ))}
               {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
               <div className="flex flex-wrap gap-3">
-                <button type="submit" disabled={pending} className="h-11 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
+                <button type="submit" disabled={pending} className="motion-press h-11 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] disabled:opacity-60">
                   {pending ? "Please wait…" : "Finish and open workspace"}
                 </button>
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => void finish(true)}
-                  className="h-11 rounded-full border border-[var(--line)] px-5 text-sm font-medium"
+                  className="motion-press h-11 rounded-full border border-[var(--line)] px-5 text-sm font-medium"
                 >
                   Skip survey
                 </button>
