@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useDeveloper } from "@/components/developer/developer-mode";
-import { isDeveloperPhrase } from "@/lib/developer-phrase";
+import { DEVELOPER_ACTIVATED_MESSAGE, isDeveloperPhrase } from "@/lib/developer-phrase";
 import { mergeFeedback, readLocalFeedback, saveLocalFeedback, type FeedbackEntry } from "@/lib/feedback";
 
 function stamp(iso: string) {
@@ -31,7 +31,7 @@ export function FeedbackSection() {
     if (isDeveloperPhrase(text)) {
       developer.activate();
       setMessage("");
-      setNote("Developer mode is on for this tab.");
+      setNote(DEVELOPER_ACTIVATED_MESSAGE);
       return;
     }
     setPending(true);
