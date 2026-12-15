@@ -9,7 +9,7 @@ import { interpretAccountEdit } from "@/lib/account-edit";
 import { toSnapshot } from "@/lib/budget";
 import { useDeveloper } from "@/components/developer/developer-mode";
 import { FREE_DAILY_LIMIT, GUEST_DAILY_LIMIT, QUOTA_NOTE, type AiUsage } from "@/lib/ai-quota";
-import { DEVELOPER_HEADER, DEVELOPER_PHRASE, isDeveloperPhrase } from "@/lib/developer-phrase";
+import { DEVELOPER_ACTIVATED_MESSAGE, DEVELOPER_HEADER, DEVELOPER_PHRASE, isDeveloperPhrase } from "@/lib/developer-phrase";
 import { isDeveloperMode } from "@/lib/developer-mode";
 import { salaryLabel } from "@/lib/career-profile";
 import { hkd } from "@/lib/format";
@@ -79,7 +79,7 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
       setTurns((current) => [
         ...current,
         { role: "user", content: text },
-        { role: "assistant", content: "Developer mode is on for this tab." },
+        { role: "assistant", content: DEVELOPER_ACTIVATED_MESSAGE },
       ]);
       return;
     }
@@ -135,7 +135,7 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
           ...(isDeveloperMode() ? { [DEVELOPER_HEADER]: DEVELOPER_PHRASE } : {}),
         },
         body: JSON.stringify({
-          messages: history,
+          messages: history.filter((turn) => !isDeveloperPhrase(turn.content)),
           attachments: sent.map(({ name, text: fileText, mediaType, dataBase64 }) => ({ name, text: fileText, mediaType, dataBase64 })),
           context,
           negotiate,
