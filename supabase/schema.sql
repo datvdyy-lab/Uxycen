@@ -111,6 +111,10 @@ create policy "waitlist anonymous insert"
   to anon, authenticated
   with check (true);
 
+-- Waitlist stays insert-only for anon and authenticated visitors.
+-- There is no public select policy. Developer-mode reads go through the
+-- server with SUPABASE_SERVICE_ROLE_KEY, not through a public GET.
+
 drop policy if exists "profiles select own" on public.profiles;
 create policy "profiles select own" on public.profiles
   for select to authenticated using (auth.uid() = id);

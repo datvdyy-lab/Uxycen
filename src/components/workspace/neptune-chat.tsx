@@ -76,11 +76,7 @@ export function NeptuneChat({ onClose, intro = "" }: { onClose: () => void; intr
     if (isDeveloperPhrase(text) && files.length === 0) {
       developer.activate();
       setDraft("");
-      setTurns((current) => [
-        ...current,
-        { role: "user", content: text },
-        { role: "assistant", content: DEVELOPER_ACTIVATED_MESSAGE },
-      ]);
+      setTurns((current) => [...current, { role: "assistant", content: DEVELOPER_ACTIVATED_MESSAGE }]);
       return;
     }
     const content = [text, files.length ? `Attached: ${files.map((file) => file.name).join(", ")}` : ""]

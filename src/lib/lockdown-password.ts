@@ -1,5 +1,5 @@
 /** Typed into Developer settings. Change it only by editing this file. */
-export const LOCKDOWN_PASSWORD = "DATVCreativeXtudiosUxycenDeveloperAccessRestricted9092324X-6565";
+export const LOCKDOWN_PASSWORD = "DATVCreativeXtudiosDeepXycenDeveloperAccessRestricted9092324X-6565";
 
 export function passwordMatches(input: string) {
   const value = typeof input === "string" ? input : "";

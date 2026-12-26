@@ -1,5 +1,6 @@
 import { consumeAiUsage, jsonWithUsage } from "@/lib/ai-usage";
 import { QUOTA_NOTE } from "@/lib/ai-quota";
+import { DEVELOPER_ACTIVATED_MESSAGE, isDeveloperPhrase } from "@/lib/developer-phrase";
 import { localNeptuneReply, type ChatAttachment, type ChatTurn } from "@/lib/neptune";
 import { negotiateLocally } from "@/lib/uxycen-engine";
 import type { NegotiateInput } from "@/lib/types";
@@ -25,6 +26,11 @@ export async function POST(request: Request) {
   const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 4) : [];
   const context = typeof body.context === "string" ? body.context.slice(0, 6000) : "";
   const latest = messages[messages.length - 1]?.content ?? "";
+  if (isDeveloperPhrase(latest)) {
+    return Response.json({ reply: DEVELOPER_ACTIVATED_MESSAGE, engine: "local", limited: false });
+  }
+  const safeMessages = messages.filter((turn) => !isDeveloperPhrase(turn.content));
+  if (!safeMessages.length) return Response.json({ error: "Say something to Neptune." }, { status: 400 });
   const names = attachments.map((file) => file.name).filter(Boolean);
   const quota = await consumeAiUsage(request);
   if (quota.usage.limited) {
@@ -36,13 +42,13 @@ export async function POST(request: Request) {
     return jsonWithUsage({ reply, engine: "Smart Engine", limited: true, usage: quota.usage }, quota.setCookie);
   }
 
-  const gemini = await tryGemini(messages, attachments, context);
+  const gemini = await tryGemini(safeMessages, attachments, context);
   if (gemini) return jsonWithUsage({ reply: gemini, engine: "Gemini", limited: false, usage: quota.usage }, quota.setCookie);
-  const workers = await tryWorkers(messages, attachments, context);
+  const workers = await tryWorkers(safeMessages, attachments, context);
   if (workers) return jsonWithUsage({ reply: workers, engine: "Workers AI", limited: false, usage: quota.usage }, quota.setCookie);
   return jsonWithUsage(
     {
-      reply: localNeptuneReply(latest, names),
+      reply: localNeptuneReply(safeMessages[safeMessages.length - 1]?.content ?? latest, names),
       engine: "Smart Engine",
       limited: false,
       usage: quota.usage,
